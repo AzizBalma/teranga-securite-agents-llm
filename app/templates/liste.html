@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% from "_carte.html" import carte with context %}
+{% from "_icones.html" import icone %}
+{% block titre %}{{ titre }} | {{ boutique }}{% endblock %}
+{% block contenu %}
+<div class="conteneur">
+  {# Les filtres n'apparaissent que s'il y a quelque chose à filtrer (ou des filtres à retirer). #}
+  {% set montrer_filtres = avec_filtres and (produits or filtres_actifs) %}
+  {% if slug %}
+  <nav class="fil-ariane" aria-label="{{ t('breadcrumb') }}">
+    <a href="/">{{ t('home') }}</a><span aria-hidden="true">/</span><a href="/categorie/{{ slug }}" aria-current="page">{{ titre }}</a>
+  </nav>
+  {% endif %}
+  {# Page d'une catégorie : bandeau avec la couleur de la catégorie et trois vraies photos de ses produits. #}
+  {% set cat = categories|selectattr("slug", "equalto", slug)|first if slug else none %}
+  {% set page_nouveautes = request.url.path == "/nouveautes" %}
+  {% set photos_cat = (cat.produits|selectattr("en_ligne")|select("avec_photo")|list)[:3] if cat
+     else ((produits|select("avec_photo")|list)[:3] if page_nouveautes and produits else []) %}
+  {% set avec_bandeau = cat or (page_nouveautes and photos_cat) %}
+  <div class="page-tete{% if avec_bandeau %} bandeau-categorie{% endif %}"{% if cat %} style="--tuile-couleur: {{ cat.couleur }}"{% elif avec_bandeau %} style="--tuile-couleur: var(--accent)"{% endif %}>
+    <div class="page-tete-texte">
+      {% if cat %}<p class="sur-titre">{{ t('universe_kicker') }}</p>{% elif avec_bandeau %}<p class="sur-titre">{{ t('home_kicker') }}</p>{% endif %}
+      <h1>{{ titre }}</h1>{% if montrer_filtres or not avec_filtres %}<p>{{ sous_titre }}</p>{% endif %}
+      {% if cat %}<p class="bandeau-categorie-compte"><strong>{{ cat.produits|selectattr("en_ligne")|list|length }}</strong> {{ t('products_online') }}</p>
+      {% elif avec_bandeau %}<p class="bandeau-categorie-compte"><strong>{{ produits|length }}</strong> {{ t('new_arrivals')|lower }}</p>{% endif %}
+    </div>
+    {% if photos_cat %}
+    <div class="bandeau-categorie-photos bandeau-categorie-photos-{{ photos_cat|length }}" aria-hidden="true">
+      {% for p in photos_cat %}<img src="{{ p|image_produit(480) }}" alt="" width="240" height="240"{% if not loop.first %} loading="lazy"{% endif %}>{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="catalogue{% if montrer_filtres %} avec-filtres{% endif %}">
+  {% if montrer_filtres %}
+  <div class="voile-filtres" hidden></div>
+  <section class="panneau-filtres" id="filtres" aria-label="{{ t('filters') }}">
+    <div class="panneau-filtres-tete">
+      <h2>{{ t('filter') }}</h2>
+      <button class="fermer-filtres" type="button" aria-label="{{ t('close_filters') }}">{{ icone("fermer") }}</button>
+    </div>
+    <form class="filtres-form" id="filtres-form" method="get" action="{{ action_filtres }}">
+      {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+      <fieldset>
+        <legend>{{ t('price_fcfa') }}</legend>
+        <div class="prix-filtres">
+          <label for="prix-min">{{ t('minimum') }}</label>
+          <input id="prix-min" name="prix_min" type="number" min="0" step="500" inputmode="numeric" placeholder="0" value="{{ filtres.prix_min or '' }}">
+          <label for="prix-max">{{ t('maximum') }}</label>
+          <input id="prix-max" name="prix_max" type="number" min="0" step="500" inputmode="numeric" placeholder="{{ t('no_limit') }}" value="{{ filtres.prix_max or '' }}">
+        </div>
+      </fieldset>
+      <fieldset class="cases-filtres">
+        <legend>{{ t('availability') }}</legend>
+        <label class="case-filtre"><input type="checkbox" name="en_stock" value="1" {% if filtres.en_stock %}checked{% endif %}> {{ t('in_stock_only') }}</label>
+        <label class="case-filtre"><input type="checkbox" name="nouveautes" value="1" {% if filtres.nouveautes %}checked{% endif %}> {{ t('new_arrivals') }}</label>
+      </fieldset>
+      <div class="filtres-actions">
+        <button class="btn btn-principal btn-petit" type="submit">{{ t('show_results') }}</button>
+        {% if filtres_actifs %}<a class="btn btn-secondaire btn-petit" href="{{ url_reinitialiser }}">{{ t('reset') }}</a>{% endif %}
+      </div>
+    </form>
+  </section>
+  {% endif %}
+  <div class="catalogue-contenu">
+  {% if montrer_filtres %}
+  <div class="barre-resultats" aria-live="polite">
+    <button class="btn btn-secondaire bouton-filtres" type="button" aria-controls="filtres" aria-expanded="false">
+      {{ t('filter') }}{% if filtres_actifs %} <span class="pastille">{{ filtres_actifs|length }}</span>{% endif %}
+    </button>
+    <span><strong>{{ nombre_resultats }}</strong> {{ t('result_many') if nombre_resultats > 1 else t('result_one') }}</span>
+    {% if filtres_actifs %}
+    <ul class="filtres-actifs" aria-label="{{ t('active_filters') }}">
+      {% for filtre in filtres_actifs %}
+      <li><a class="filtre-etiquette" href="{{ filtre.url_retrait }}">{{ filtre.libelle }}
+        <span aria-hidden="true">×</span><span class="sr-only"> {{ t('remove_filter') }}</span></a></li>
+      {% endfor %}
+      <li><a class="effacer-filtres" href="{{ url_reinitialiser }}">{{ t('clear_all') }}</a></li>
+    </ul>
+    {% endif %}
+    <div class="tri">
+      <label for="tri">{{ t('sort_by') }}</label>
+      <select id="tri" name="tri" form="filtres-form" data-envoi-auto>
+        <option value="pertinence" {% if tri == 'pertinence' %}selected{% endif %}>{{ t('sort_relevance') if q else t('sort_newest') }}</option>
+        <option value="prix_croissant" {% if tri == 'prix_croissant' %}selected{% endif %}>{{ t('sort_price_asc') }}</option>
+        <option value="prix_decroissant" {% if tri == 'prix_decroissant' %}selected{% endif %}>{{ t('sort_price_desc') }}</option>
+      </select>
+    </div>
+  </div>
+
+  {% endif %}
+  {% if produits %}
+    <div class="grille">{% for p in produits %}{{ carte(p) }}{% endfor %}</div>
+  {% elif request.url.path == "/compte/favoris" %}
+    <div class="vide"><span class="vide-icone">{{ icone("coeur") }}</span>
+      <h2>{{ t('empty_fav_title') }}</h2>
+      <p>{{ t('empty_fav_text') }}</p>
+      <a class="btn btn-principal" href="/nouveautes">{{ t('discover_new') }}</a></div>
+  {% elif filtres_actifs %}
+    <div class="vide"><span class="vide-icone">{{ icone("recherche") }}</span>
+      <h2>{{ t('empty_filter_title') }}</h2><p>{{ t('empty_filter_text') }}</p>
+      <a class="btn btn-principal" href="{{ url_reinitialiser }}">{{ t('clear_filters') }}</a></div>
+  {% else %}
+    <div class="vide"><span class="vide-icone">{{ icone("recherche") }}</span>
+      {% if q %}<h2>{{ t('no_result_for', q=q) }}</h2>
+      <p>{{ t('no_result_text') }}</p>
+      {% elif request.url.path == "/recherche" %}<h2>{{ t('search_what') }}</h2>
+      <p>{{ t('search_what_text') }}</p>
+      {% else %}<h2>{{ t('no_products_title') }}</h2><p>{{ t('no_products_text') }}</p>{% endif %}
+      <nav class="liens-categories" aria-label="{{ t('categories') }}">{% for c in categories %}<a href="/categorie/{{ c.slug }}">{{ c.nom }}</a>{% endfor %}</nav>
+      <button class="btn-lien" type="button" data-ouvrir-assistant>{{ t('describe_need') }}</button></div>
+    {% if q %}{% include "_decouvrir.html" %}{% endif %}
+  {% endif %}
+  </div>
+  </div>
+</div>
+{% if avec_filtres %}<script src="{{ statique('js/filtres.js') }}" defer></script>{% endif %}
+{% endblock %}

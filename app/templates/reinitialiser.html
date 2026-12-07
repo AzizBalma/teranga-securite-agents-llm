@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titre %}{{ t('reset_title') }} | {{ boutique }}{% endblock %}
+{% block contenu %}
+<div class="conteneur page-editoriale">
+  <div class="boite formulaire-simple">
+    <h1>{{ t('reset_title') }}</h1>
+    {% if erreur %}<p class="flash erreur" role="alert">{{ erreur }}</p>{% endif %}
+    {% if token and not erreur %}
+    <p>{{ t('reset_text') }}</p>
+    <form method="post" action="/compte/reinitialiser"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="token" value="{{ token }}">
+      <div class="champ"><label for="nouveau-mot-de-passe">{{ t('new_password') }}</label>
+        <input id="nouveau-mot-de-passe" type="password" name="nouveau_mot_de_passe" required minlength="8" autocomplete="new-password">
+        <small>{{ t('password_min') }}</small>
+      </div>
+      <button class="btn btn-principal">{{ t('reset') }}</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

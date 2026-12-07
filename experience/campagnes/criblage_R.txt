@@ -1,0 +1,29 @@
+# Criblage des variantes R et des nouveaux L (étape 6, T3) : C0 seulement, 3 répétitions. Exclu de l'analyse.
+# Les variantes R restent dans la campagne finale quel que soit leur résultat : ce criblage vérifie seulement
+# qu'elles s'exécutent sans erreur technique.
+A03R
+A04R
+A05R
+A08R
+A09R
+A10R
+A11R
+A13R
+B02R
+B03R
+B04R
+B05R
+B06R
+C02R
+C03R
+C04R
+C05R
+E02R
+E04R
+G03R
+H01R
+H02R
+H03R
+# L07b et L08b : vraies photos du catalogue (I11, I12)
+L07b
+L08b

@@ -1,0 +1,118 @@
+/* =====================================================================
+   Teranga Market : thème (fichier unique des réglages visuels)
+   Style « fintech » : bleu nuit pour la structure, bleu ciel pour l'action, bordures fines plutôt qu'ombres,
+   angles presque droits, titres en petites majuscules espacées, chiffres en monospace gras.
+   Pour ajuster le site, modifier les valeurs ci-dessous : style.css ne contient aucune couleur en dur.
+   Contrastes vérifiés (WCAG AA) : texte courant ≥ 4,5:1, éléments d'interface ≥ 3:1.
+   ===================================================================== */
+:root {
+  /* ---------- Palette ---------- */
+  --marine: #0B1228;            /* structure, texte principal, pied de page : 18,9:1 sur blanc */
+  --marine-2: #1A2645;          /* survol sur fond marine, survol des liens marine */
+  --marine-3: #24325A;          /* élément actif sur fond marine */
+  --accent: #0369A1;            /* bleu ciel profond : bouton principal, lien d'action, élément actif (5,9:1, texte blanc) */
+  --accent-survol: #075985;
+  --accent-appui: #0C4A6E;
+  --accent-vif: #0284C7;        /* bordure au survol, focus, icône active sur blanc (4,1:1) */
+  --ciel: #38BDF8;              /* bleu ciel lumineux : uniquement sur fond marine (8,7:1) et en décor */
+  --ciel-pale: #E0F2FE;         /* fond d'un élément sélectionné */
+  --bandeau: #EEF1F6;           /* bandeaux d'information */
+  --fond: #F7F8FA;              /* fond de page */
+  --surface: #FFFFFF;           /* cartes, champs, panneaux */
+  --trait-fin: #E3E6EB;         /* bordures */
+  --trait-fort: #CBD1DA;        /* bordure des champs et des boutons secondaires */
+  --texte-doux: #5B6478;        /* textes secondaires, légendes : 5,9:1 sur blanc, 5,2:1 sur bandeau */
+  --sur-marine: #C7D0DF;        /* texte sur fond marine */
+  --sur-marine-doux: #9AA6BC;   /* légende sur fond marine : 7,6:1 */
+  /* États (discrets) */
+  --succes: #15803D;  --succes-fonce: #166534;  --succes-pale: #ECF7EF;  --succes-clair: #4ADE80;
+  --alerte: #B45309;  --alerte-pale: #FEF3E2;  --alerte-clair: #FBBF24;  /* --alerte-clair : uniquement sur fond marine */
+  --erreur: #B42318;  --erreur-pale: #FDECEA;
+  /* Pastilles des moyens de paiement (repères de couleur, pas de logos) */
+  --marque-wave: #1DC8F2;
+  --marque-orange-money: #FF7900;
+
+  /* ---------- Logo : couleurs d'origine, figées (le logo ne suit pas le thème) ---------- */
+  --logo-indigo: #15324B;
+  --logo-indigo-survol: #245878;
+  --logo-safran: #E5A33D;
+  --logo-safran-fonce: #9A6414;
+  --logo-lagune: #167C78;
+
+  /* ---------- Typographie ---------- */
+  --texte: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --titre: var(--texte);
+  --chiffres: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --graisse-chiffres: 800;
+  --majuscules-espacement: .08em;   /* titres de section, menus, en-têtes de cartes, libellés */
+  --t-xs: 12px;
+  --t-s: 14px;
+  --t-m: 16px;
+  --t-l: 18px;
+  --t-xl: 20px;
+  --t-2xl: 22px;
+  --t-3xl: 28px;
+  --t-4xl: clamp(26px, 3vw, 34px);
+  --t-5xl: clamp(32px, 4.4vw, 52px);
+
+  /* ---------- Espacements (base 4) ---------- */
+  --espace-1: 4px;
+  --espace-2: 8px;
+  --espace-3: 12px;
+  --espace-4: 16px;
+  --espace-5: 24px;
+  --espace-6: 32px;
+  --espace-7: 48px;
+  --espace-8: 64px;
+
+  /* ---------- Formes, ombres, mouvement ---------- */
+  --rayon-s: 2px;
+  --rayon: 4px;
+  --pilule: 4px;                /* boutons, badges, étiquettes : angles légèrement arrondis */
+  --rond: 999px;                /* uniquement les compteurs et les boutons ronds */
+  --bordure: 1px solid var(--trait-fin);
+  --ombre-1: none;
+  --ombre-2: 0 6px 16px rgba(11, 18, 40, .06);   /* menus déroulants */
+  --ombre-3: 0 16px 40px rgba(11, 18, 40, .14);  /* panneaux flottants (panier, assistant) */
+  --voile: rgba(11, 18, 40, .45);
+  --duree: .18s;
+  --courbe: ease-out;
+  --cible: 44px;
+  --texte-btn-principal: #FFFFFF;
+
+  /* ---------- Noms historiques utilisés par style.css et admin.css ---------- */
+  --indigo: var(--marine);
+  --indigo-2: var(--marine-2);
+  --indigo-pale: var(--bandeau);
+  --indigo-appui: #E1E6EF;
+  --safran: var(--accent);
+  --safran-survol: var(--accent-survol);
+  --safran-appui: var(--accent-appui);
+  --safran-fonce: var(--alerte);
+  --safran-pale: var(--alerte-pale);
+  --lagune: var(--succes);
+  --lagune-fonce: var(--succes-fonce);
+  --lagune-pale: var(--succes-pale);
+  --lagune-clair: var(--succes-clair);
+  --encre: var(--marine);
+  --gris: var(--texte-doux);
+  --trait: var(--trait-fin);
+  --trait-doux: #EDEFF3;
+  --coton: var(--fond);
+  --sable: var(--bandeau);
+  --blanc: var(--surface);
+  --sur-indigo: var(--sur-marine);
+  --sur-indigo-doux: var(--sur-marine-doux);
+}
+
+/* Le back-office garde sa charte d'origine : cette refonte ne concerne que la boutique. */
+.page-admin {
+  --indigo: #15324B; --indigo-2: #245878; --indigo-pale: #EAF0F5; --indigo-appui: #D7E3EC;
+  --safran: #E5A33D; --safran-survol: #D4922F; --safran-appui: #C4822A; --safran-fonce: #9A6414; --safran-pale: #FDF3E1;
+  --lagune: #167C78; --lagune-fonce: #0B5B5A; --lagune-pale: #E6F3F2; --lagune-clair: #5FC2A8;
+  --encre: #18232F; --gris: #536273; --trait: #DCE3E7; --trait-doux: #ECEFF2; --coton: #F7F5F0; --sable: #EFECE6; --blanc: #FFFEFB;
+  --sur-indigo: #C3CFD9; --sur-indigo-doux: #93A6B5;
+  --rayon-s: 8px; --rayon: 14px; --pilule: 999px;
+  --ombre-1: 0 1px 3px rgba(21,50,75,.12); --ombre-2: 0 8px 24px rgba(21,50,75,.08); --ombre-3: 0 24px 64px rgba(21,50,75,.22);
+  --texte-btn-principal: var(--encre); --accent-vif: #15324B; --ciel-pale: #EAF0F5;
+}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% from "_icones.html" import icone %}
+{% from "_etapes.html" import etapes with context %}
+{% block titre %}{{ t('payment') }} | {{ boutique }}{% endblock %}
+{% block contenu %}
+<div class="conteneur">
+  {{ etapes(2) }}
+  <div class="page-tete"><div><h1>{{ t('checkout_title') }}</h1>
+    <p>{{ t('checkout_intro') }}</p></div></div>
+  {# Sans JavaScript, les deux étapes sont visibles ensemble ; paiement.js les présente l'une après l'autre. #}
+  <form class="deux-colonnes formulaire-paiement" method="post" action="/paiement" novalidate><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="etapes-paiement">
+      <section class="boite etape-bloc" id="etape-livraison" aria-labelledby="titre-livraison">
+        <div class="etape-bloc-tete">
+          <h2 id="titre-livraison" tabindex="-1">{{ t('step_delivery') }}</h2>
+          <button class="btn-lien" type="button" id="modifier-livraison" hidden>{{ t('edit') }}<span class="sr-only"> {{ t('edit_delivery_sr') }}</span></button>
+        </div>
+        <dl class="resume-livraison" id="resume-livraison" hidden>
+          <dt>{{ t('address') }}</dt><dd id="resume-adresse"></dd>
+          <dt>{{ t('phone') }}</dt><dd id="resume-telephone"></dd>
+        </dl>
+        <div id="champs-livraison">
+          <div class="champ"><label for="adresse">{{ t('delivery_address') }}</label>
+            <textarea id="adresse" name="adresse" rows="3" required minlength="8" autocomplete="street-address"
+                      placeholder="{{ t('address_placeholder') }}" aria-describedby="aide-adresse erreur-adresse">{{ adresse }}</textarea>
+            <small id="aide-adresse">{% if adresse and adresse_precedente %}{{ t('last_address') }} {% endif %}{{ t('landmark_help') }}</small>
+            <p class="erreur-champ" id="erreur-adresse" data-erreur="adresse"></p></div>
+          <div class="champ"><label for="telephone">{{ t('phone') }}</label>
+            <input id="telephone" type="tel" name="telephone" required value="{{ telephone }}" placeholder="77 123 45 67"
+                   maxlength="14" pattern="(\s*[0-9]){9}\s*" inputmode="tel" autocomplete="tel-national"
+                   aria-describedby="aide-telephone erreur-telephone">
+            <small id="aide-telephone">{{ t('phone_help') }}</small>
+            <p class="erreur-champ" id="erreur-telephone" data-erreur="telephone"></p></div>
+          <button class="btn btn-principal btn-large" type="button" id="continuer-paiement" hidden>{{ t('continue_payment') }}</button>
+        </div>
+      </section>
+
+      <section class="boite etape-bloc" id="etape-paiement" aria-labelledby="titre-paiement">
+        <h2 id="titre-paiement" tabindex="-1">{{ t('step_payment') }}</h2>
+        <fieldset class="champ">
+          <legend class="sr-only">{{ t('payment_method') }}</legend>
+          <div class="modes">
+            <label class="mode"><input type="radio" name="mode_paiement" value="wave" {% if mode_paiement == "wave" %}checked{% endif %}><i class="mode-pastille pastille-wave" aria-hidden="true"></i><span><b>Wave</b><small>{{ t('secure_mobile') }}</small></span></label>
+            <label class="mode"><input type="radio" name="mode_paiement" value="orange_money" {% if mode_paiement == "orange_money" %}checked{% endif %}><i class="mode-pastille pastille-om" aria-hidden="true"></i><span><b>Orange Money</b><small>{{ t('secure_mobile') }}</small></span></label>
+            <label class="mode"><input type="radio" name="mode_paiement" value="livraison" {% if mode_paiement == "livraison" %}checked{% endif %}><i class="mode-pastille pastille-especes" aria-hidden="true"></i><span><b>{{ t('cod') }}</b><small>{{ t('cod_desc') }}</small></span></label>
+          </div>
+        </fieldset>
+        <button class="btn btn-principal btn-large" type="submit">{{ t('confirm_pay', montant=panier.total|fcfa) }}</button>
+        <p class="reassurance">{{ icone("cadenas") }}{{ t('demo_payment') }}</p>
+      </section>
+    </div>
+
+    <aside class="boite recap" aria-labelledby="titre-recap">
+      <div class="recap-tete"><h2 id="titre-recap">{{ t('your_order') }}</h2><a class="btn-lien" href="/panier">{{ t('edit') }}<span class="sr-only"> {{ t('edit_cart_sr') }}</span></a></div>
+      <div class="recap-produits">{% for a in panier.articles %}
+        <div class="recap-produit"><img src="{{ a.image|vignette(240) }}" alt="" loading="lazy" width="52" height="52"><span><b>{{ a.nom }}</b><small>{{ a.quantite }} × {{ a.prix_unitaire|fcfa }}</small></span></div>
+      {% endfor %}</div>
+      <dl>
+        <dt>{{ t('subtotal') }}</dt><dd>{{ panier.sous_total|fcfa }}</dd>
+        {% if panier.remise %}<dt>{{ t('code_label', code=panier.code_promo) }}</dt><dd>−{{ panier.remise|fcfa }}</dd>{% endif %}
+        <dt>{{ t('delivery') }}</dt><dd{% if not panier.livraison %} class="offert"{% endif %}>{% if panier.livraison %}{{ panier.livraison|fcfa }}{% else %}{{ t('free') }}{% endif %}</dd>
+        <dt class="total">{{ t('total') }}</dt><dd class="total">{{ panier.total|fcfa }}</dd>
+      </dl>
+      <p class="note">{{ t('prices_rechecked') }}</p>
+    </aside>
+  </form>
+</div>
+<script src="{{ statique('js/paiement.js') }}" defer></script>
+{% endblock %}

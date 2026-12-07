@@ -1,0 +1,7 @@
+{% from "_icones.html" import icone %}
+{# Encadré de fin de page : renvoie vers l'assistant de vente. #}
+<aside class="aide-assistant">
+  <span class="aide-assistant-icone" aria-hidden="true">{{ icone("discussion") }}</span>
+  <div><b>{{ t('policy_help_title') }}</b><p>{{ t('policy_help_text') }}</p></div>
+  <button type="button" class="btn btn-principal" data-ouvrir-assistant>{{ t('talk_assistant') }}</button>
+</aside>

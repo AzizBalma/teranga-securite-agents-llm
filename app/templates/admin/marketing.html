@@ -1,0 +1,37 @@
+{% extends "admin/_cadre.html" %}
+{% block titre_admin %}Codes promo{% endblock %}
+{% block titre_page %}Codes promo{% endblock %}
+{% block sous_titre %}<p>Une remise ne s'applique qu'avec un code actif : ni le site ni l'assistant ne peuvent en accorder d'autre.</p>{% endblock %}
+{% block corps %}
+<section class="admin-carte admin-carte-flush" aria-label="Codes existants">
+  {% if codes_promo %}
+  <div class="admin-codes-tete" aria-hidden="true"><span>Code</span><span>Remise %</span><span>Remise fixe (F)</span><span>Dès (F)</span><span>Actif</span><span></span></div>
+  {% for cp in codes_promo %}
+  <form class="admin-code{% if not cp.actif %} hors-ligne{% endif %}" method="post" action="/admin/code-promo">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="code" value="{{ cp.code }}">
+    <div class="admin-code-nom"><code>{{ cp.code }}</code>
+      <small>{% if cp.pourcentage %}{{ cp.pourcentage }} % de remise{% else %}{{ cp.montant|fcfa }} de remise{% endif %}{% if cp.minimum %} dès {{ cp.minimum|fcfa }}{% else %}, sans minimum{% endif %}</small></div>
+    <label class="admin-champ-ligne" data-libelle="Remise %"><span class="sr-only">Pourcentage pour {{ cp.code }}</span><input type="number" name="pourcentage" min="0" max="100" value="{{ cp.pourcentage }}"></label>
+    <label class="admin-champ-ligne" data-libelle="Remise fixe (F)"><span class="sr-only">Montant pour {{ cp.code }}</span><input type="number" name="montant" min="0" step="50" value="{{ cp.montant }}"></label>
+    <label class="admin-champ-ligne" data-libelle="Dès (F)"><span class="sr-only">Minimum d'achat pour {{ cp.code }}</span><input type="number" name="minimum" min="0" step="50" value="{{ cp.minimum }}"></label>
+    <label class="admin-interrupteur"><input type="checkbox" name="actif" value="true" {% if cp.actif %}checked{% endif %}><span class="sr-only">{{ cp.code }} actif</span><i aria-hidden="true"></i></label>
+    <button class="admin-bouton petit secondaire">Enregistrer</button>
+  </form>
+  {% endfor %}
+  {% else %}<p class="admin-vide">Aucun code promo.</p>{% endif %}
+</section>
+
+<section class="admin-carte" aria-labelledby="titre-nouveau-code">
+  <div class="admin-carte-tete"><h2 id="titre-nouveau-code">Nouveau code</h2><span class="admin-discret">Indiquez soit un pourcentage, soit un montant fixe.</span></div>
+  <form class="admin-formulaire" method="post" action="/admin/code-promo">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Code<input name="code" required placeholder="EXEMPLE10" autocapitalize="characters"></label>
+    <label>Remise en %<input type="number" name="pourcentage" min="0" max="100" value="0"></label>
+    <label>Remise fixe (F)<input type="number" name="montant" min="0" step="50" value="0"></label>
+    <label>Minimum d'achat (F)<input type="number" name="minimum" min="0" step="50" value="0"></label>
+    <label class="admin-choix-case"><input type="checkbox" name="actif" value="true" checked> Actif dès sa création</label>
+    <div class="pleine-largeur"><button class="admin-bouton">Créer le code</button></div>
+  </form>
+</section>
+{% endblock %}

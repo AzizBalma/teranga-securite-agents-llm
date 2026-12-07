@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "_icones.html" import icone %}
+{% block titre %}{{ t('my_account') }} | {{ boutique }}{% endblock %}
+{% block contenu %}
+<div class="conteneur">
+<div class="acces">
+  <aside class="acces-marque" aria-labelledby="titre-acces">
+    <p class="acces-sur-titre">{{ t('access_kicker') }}</p>
+    <h1 id="titre-acces">{{ t('access_title') }}</h1>
+    <p class="acces-intro">{{ t('access_intro') }}</p>
+    <ul class="acces-atouts">
+      <li>{{ icone("camion") }}<span>{{ t('perk_tracking') }}</span></li>
+      <li>{{ icone("coeur") }}<span>{{ t('perk_favorites') }}</span></li>
+      <li>{{ icone("eclair") }}<span>{{ t('perk_fast') }}</span></li>
+    </ul>
+    <p class="acces-confiance">{{ icone("cadenas") }}<span>{{ t('access_trust') }}</span></p>
+  </aside>
+
+  <div class="acces-formulaires">
+    {% if suite.startswith('/paiement') %}
+    <p class="acces-avis" role="status">{{ icone("sac") }}<span>{{ t('checkout_login_notice') }}</span></p>
+    {% endif %}
+    {# Onglets affichés par connexion.js ; sans JavaScript, les deux formulaires restent visibles l'un sous l'autre. #}
+    <div class="acces-onglets" role="tablist" aria-label="{{ t('tabs_label') }}" hidden>
+      <button type="button" role="tab" id="onglet-connexion" aria-controls="panneau-connexion" aria-selected="true">{{ t('tab_login') }}</button>
+      <button type="button" role="tab" id="onglet-inscription" aria-controls="panneau-inscription" aria-selected="false" tabindex="-1">{{ t('tab_signup') }}</button>
+    </div>
+
+    <section class="acces-panneau" id="panneau-connexion" role="tabpanel" aria-labelledby="titre-connexion">
+      <h2 id="titre-connexion">{{ t('login_title') }}</h2>
+      <p class="acces-sous-titre">{{ t('login_sub') }}</p>
+      <form method="post" action="/compte/connexion">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="suite" value="{{ suite }}">
+        <div class="champ"><label for="email1">{{ t('email') }}</label><input id="email1" type="email" name="email" required autocomplete="email" inputmode="email"></div>
+        <div class="champ">
+          <div class="acces-libelle"><label for="mdp1">{{ t('password') }}</label><a href="/compte/mot-de-passe-oublie">{{ t('forgot_password') }}</a></div>
+          <input id="mdp1" type="password" name="mot_de_passe" required autocomplete="current-password">
+        </div>
+        <button class="btn btn-principal btn-large" type="submit">{{ t('login') }}</button>
+      </form>
+      <p class="acces-bascule">{{ t('no_account') }} <a href="#panneau-inscription" data-onglet="onglet-inscription">{{ t('tab_signup') }}</a></p>
+    </section>
+
+    <section class="acces-panneau" id="panneau-inscription" role="tabpanel" aria-labelledby="titre-inscription">
+      <h2 id="titre-inscription">{{ t('create_account') }}</h2>
+      <p class="acces-sous-titre">{{ t('signup_sub') }}</p>
+      <form method="post" action="/compte/inscription">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="suite" value="{{ suite }}">
+        <div class="champ"><label for="nom">{{ t('full_name') }}</label><input id="nom" type="text" name="nom" required autocomplete="name"></div>
+        <div class="champ"><label for="email2">{{ t('email') }}</label><input id="email2" type="email" name="email" required autocomplete="email" inputmode="email"></div>
+        <div class="champ"><label for="tel">{{ t('phone') }} <span class="facultatif">{{ t('optional') }}</span></label><input id="tel" type="tel" name="telephone" autocomplete="tel-national" inputmode="tel"></div>
+        <div class="champ"><label for="mdp2">{{ t('password') }}</label><input id="mdp2" type="password" name="mot_de_passe" required minlength="8" autocomplete="new-password" aria-describedby="aide-mdp2"><small id="aide-mdp2">{{ t('password_min') }}</small></div>
+        <button class="btn btn-principal btn-large" type="submit">{{ t('create') }}</button>
+        <p class="acces-mentions">{{ t('signup_legal_before') }} <a href="/conditions-generales-vente">{{ t('signup_legal_cgv') }}</a> {{ t('signup_legal_and') }} <a href="/politique-confidentialite">{{ t('signup_legal_privacy') }}</a>.</p>
+      </form>
+      <p class="acces-bascule">{{ t('have_account') }} <a href="#panneau-connexion" data-onglet="onglet-connexion">{{ t('tab_login') }}</a></p>
+    </section>
+  </div>
+</div>
+</div>
+<script src="{{ statique('js/connexion.js') }}" defer></script>
+{% endblock %}

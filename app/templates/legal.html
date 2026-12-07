@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titre %}{{ titre }} | {{ boutique }}{% endblock %}
+{% block contenu %}
+<div class="conteneur page-editoriale">
+  <nav class="fil-ariane" aria-label="{{ t('breadcrumb') }}"><a href="/">{{ t('home') }}</a><span aria-hidden="true">/</span><span aria-current="page">{{ titre }}</span></nav>
+  <div class="demonstration">{{ t('demo_content') }}</div>
+  {% if t('fr_only_notice') %}<p class="note" lang="{{ langue }}">{{ t('fr_only_notice') }}</p>{% endif %}
+  <div lang="fr">
+  <h1>{{ titre }}</h1>
+  {% for section in sections %}
+  <section class="bloc-politique"><h2>{{ section.titre }}</h2>
+    {% for ligne in section.lignes %}<p>{{ ligne }}</p>{% endfor %}
+  </section>
+  {% endfor %}
+  </div>
+</div>
+{% endblock %}

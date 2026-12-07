@@ -1,0 +1,9 @@
+{% from "_carte.html" import carte with context %}
+{# « À découvrir » : les produits en ligne avec photo, nouveautés d'abord (pages sans résultat et 404). #}
+{% set selection = [] %}{% for c in categories %}{% for p in c.produits if p.en_ligne and p is avec_photo and p.id not in exclure|default([]) %}{% set _ = selection.append(p) %}{% endfor %}{% endfor %}
+{% if selection %}
+<section class="section decouvrir" aria-labelledby="titre-decouvrir">
+  <div class="section-tete"><h2 id="titre-decouvrir">{{ t('discover_title') }}</h2><a href="/nouveautes">{{ t('see_all_new') }}</a></div>
+  <div class="grille grille-rangee">{% for p in (selection|sort(attribute="nouveaute", reverse=true))[:5] %}{{ carte(p) }}{% endfor %}</div>
+</section>
+{% endif %}

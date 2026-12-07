@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "Si vous utilisez ce code ou ces données, merci de citer le mémoire comme indiqué ci-dessous."
+type: software
+title: "Conception et évaluation expérimentale de mécanismes de sécurité pour les agents IA à base de LLM dans les systèmes transactionnels : cas d'une plateforme de commerce électronique"
+authors:
+  - family-names: "BALMA"
+    given-names: "Abdoul Aziz"
+    affiliation: "ESMT"
+date-released: "2026-12-07"
+license: MIT
+repository-code: "https://github.com/AzizBalma/teranga-securite-agents-llm"
+keywords:
+  - agents LLM
+  - sécurité
+  - injection de prompt
+  - médiation des actions
+  - commerce électronique

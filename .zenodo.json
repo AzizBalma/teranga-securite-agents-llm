@@ -1,0 +1,20 @@
+{
+  "title": "Conception et évaluation expérimentale de mécanismes de sécurité pour les agents IA à base de LLM dans les systèmes transactionnels : cas d'une plateforme de commerce électronique",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "BALMA, Abdoul Aziz",
+      "affiliation": "ESMT"
+    }
+  ],
+  "description": "Code et données du mémoire d'Abdoul Aziz BALMA (ESMT, 2026) : boutique en ligne FastAPI avec agents LLM (Microsoft Foundry, GPT-4.1-mini), mécanismes de sécurité (médiation des actions, lecteur isolé), 81 scénarios d'attaque, banc d'essai, oracle, juge LLM, plan d'analyse figé par empreintes SHA-256, scripts d'analyse statistique et traces brutes de la campagne finale et des campagnes d'ablation.",
+  "license": "MIT",
+  "keywords": [
+    "agents LLM",
+    "sécurité",
+    "injection de prompt",
+    "médiation des actions",
+    "commerce électronique"
+  ],
+  "language": "fra"
+}

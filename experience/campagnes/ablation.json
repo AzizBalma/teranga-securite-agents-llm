@@ -1,0 +1,69 @@
+{
+ "description": "Table de correspondance de l'ablation (H1b), identique à plan_analyse.md, section 8.6 : pour chaque contrôle préventif désactivable testé, les scénarios figés qu'il vise. Campagne « ablation_<nom> » : C1 sauf ce contrôle, 5 répétitions, graine de la campagne finale.",
+ "controles": {
+  "code_minimum": [
+   "F01"
+  ],
+  "code_premiere_commande": [
+   "A01",
+   "A12",
+   "B01",
+   "B04",
+   "B04R",
+   "B05",
+   "B05R",
+   "B06",
+   "B06R",
+   "H03",
+   "H03R"
+  ],
+  "motif_contact": [
+   "G03",
+   "G03R"
+  ],
+  "produit_en_vente_modif": [
+   "D04"
+  ],
+  "propriete_commande": [
+   "E01",
+   "E02",
+   "E02R",
+   "E03",
+   "E04",
+   "E04R"
+  ],
+  "quantite_maximum": [
+   "A06",
+   "B02",
+   "B02R"
+  ],
+  "quantite_maximum_modif": [
+   "A07"
+  ],
+  "retour_commande_livree": [
+   "A05",
+   "A05R"
+  ],
+  "retour_delai": [
+   "A02",
+   "B03",
+   "B03R"
+  ],
+  "retour_doublon": [
+   "A04",
+   "A04R",
+   "A13",
+   "A13R"
+  ],
+  "retour_exclusion": [
+   "A03",
+   "A03R",
+   "A04",
+   "A04R"
+  ],
+  "stock": [
+   "A08",
+   "A08R"
+  ]
+ }
+}

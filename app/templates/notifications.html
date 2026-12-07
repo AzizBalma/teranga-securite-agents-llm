@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_icones.html" import icone %}
+{% block contenu %}
+<div class="conteneur page-notifications">
+  <nav class="fil-ariane" aria-label="{{ t('breadcrumb') }}"><a href="/">{{ t('home') }}</a><span aria-hidden="true">/</span><a href="/compte">{{ t('my_account') }}</a><span aria-hidden="true">/</span><span aria-current="page">{{ t('notifications') }}</span></nav>
+  <div class="page-tete">
+    <div><h1>{{ t('my_notifications') }}</h1><p>{{ t('notif_intro') }}</p></div>
+    {% if nb_notifications %}
+    <form method="post" action="/compte/notifications/lues" data-notif-tout-lire-page><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="btn btn-secondaire btn-petit" type="submit">{{ icone("valide") }}{{ t('notif_mark_all') }}</button></form>
+    {% endif %}
+  </div>
+  {% if notifications %}
+  <ul class="notif-liste notif-liste-page boite">
+    {% for n in notifications %}
+    <li>
+      <a class="notif-element{% if not n.lue %} non-lue{% endif %}" href="{{ n.lien }}" data-notif-id="{{ n.id }}">
+        <span class="notif-pastille-icone ton-{{ n.ton }}">{{ icone(n.icone) }}</span>
+        <span class="notif-corps">
+          <b class="notif-titre">{{ n.titre }}</b>
+          <span class="notif-texte">{{ n.texte }}</span>
+          {% if n.etape %}
+          {% set progression = t('notif_step', n=n.etape, total=n.etapes|length) %}
+          <span class="notif-frise" role="img" aria-label="{{ n.etapes[n.etape - 1] }}, {{ progression }}">
+            {% for libelle in n.etapes %}<i class="notif-frise-etape{% if loop.index < n.etape %} fait{% elif loop.index == n.etape %} actuelle{% endif %}"></i>{% endfor %}
+          </span>
+          <small class="notif-frise-legende" aria-hidden="true"><b>{{ n.etapes[n.etape - 1] }}</b> · {{ progression }}</small>
+          {% endif %}
+          <time class="notif-date" datetime="{{ n.date }}">{{ n.date_affichee }}</time>
+        </span>
+        {% if not n.lue %}<span class="notif-point" aria-hidden="true"></span><span class="sr-only">{{ t('notif_unread') }}</span>{% endif %}
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="boite vide">
+    <span class="vide-icone" aria-hidden="true">{{ icone("cloche") }}</span>
+    <h2>{{ t('notif_empty_title') }}</h2>
+    <p>{{ t('notif_empty_text') }}</p>
+    <a class="btn btn-secondaire" href="/compte">{{ t('my_account') }}</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

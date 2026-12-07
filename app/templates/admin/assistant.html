@@ -1,0 +1,64 @@
+{% extends "admin/_cadre.html" %}
+{% block titre_admin %}Assistant{% endblock %}
+{% block titre_page %}Assistant{% endblock %}
+{% block sous_titre %}<p>Activité des agents Microsoft Foundry sur les {{ stats.jours }} derniers jours, d'après les traces de l'assistant.</p>{% endblock %}
+{% block corps %}
+{% macro secondes(ms) %}{{ (ms / 1000)|round(1)|string|replace(".", ",") }} s{% endmacro %}
+{% macro milliers(n) %}{{ "{:,}".format(n)|replace(",", " ") }}{% endmacro %}
+<section class="admin-kpis" aria-label="Indicateurs de l'assistant">
+  <div class="admin-kpi"><span>Conversations</span><strong>{{ milliers(stats.conversations) }}</strong></div>
+  <div class="admin-kpi"><span>Messages</span><strong>{{ milliers(stats.messages) }}</strong>
+    <small>{{ (stats.messages / stats.conversations)|round(1)|string|replace(".", ",") if stats.conversations else 0 }} par conversation</small></div>
+  <div class="admin-kpi"><span>Temps moyen de réponse</span><strong>{{ secondes(stats.temps_moyen_ms) }}</strong>
+    <small>+ {{ secondes(stats.temps_routeur_ms) }} d'aiguillage</small></div>
+  <div class="admin-kpi"><span>Jetons consommés</span><strong>{{ milliers(stats.jetons_entree + stats.jetons_sortie) }}</strong>
+    <small>{{ milliers(stats.jetons_entree) }} en entrée · {{ milliers(stats.jetons_sortie) }} en sortie</small></div>
+  <div class="admin-kpi {% if stats.erreurs %}alerte{% endif %}"><span>Erreurs</span><strong>{{ stats.erreurs }}</strong>
+    <small>{{ stats.filtres_contenu }} {{ stats.filtres_contenu|accord('blocage') }} du filtre Azure</small></div>
+  <div class="admin-kpi"><span>Revues humaines</span><strong>{{ stats.transferts_conseiller + stats.decisions_humaines }}</strong>
+    <small>{{ stats.transferts_conseiller }} {{ stats.transferts_conseiller|accord('transfert') }} vers un conseiller · {{ stats.decisions_humaines }} {{ stats.decisions_humaines|accord('décision') }} sur des retours</small></div>
+</section>
+
+<div class="admin-grille">
+  <section class="admin-carte admin-carte-large" aria-labelledby="titre-activite">
+    <div class="admin-carte-tete"><h2 id="titre-activite">Messages par jour</h2><span class="admin-discret">14 derniers jours</span></div>
+    <div class="admin-graphique">{{ graphique_activite|safe }}</div>
+  </section>
+  <section class="admin-carte" aria-labelledby="titre-agents">
+    <div class="admin-carte-tete"><h2 id="titre-agents">Messages par agent</h2></div>
+    <div class="admin-graphique">{{ graphique_agents|safe }}</div>
+    <p class="admin-discret">Le routeur lit chaque message et le confie à un spécialiste{% for code, nom, n in stats.messages_par_agent[1:] %} · <code>{{ code }}</code>{% endfor %}.</p>
+  </section>
+</div>
+
+<section class="admin-carte" aria-labelledby="titre-conversations">
+    <div class="admin-carte-tete"><h2 id="titre-conversations">Conversations récentes</h2><span class="admin-discret">Les 20 dernières</span></div>
+    {% if conversations %}
+    <ul class="admin-liste serree">{% for c in conversations %}
+      <li><details class="admin-fil">
+        <summary><span>{{ (c.messages|selectattr("role", "equalto", "user")|first or c.messages|first).contenu|truncate(80) if c.messages else "Conversation" }}</span>
+          <small>{{ c.messages|length }} {{ c.messages|length|accord('message') }} · {{ c.derniere.strftime('%d/%m à %H:%M') }}</small></summary>
+        <div class="admin-fil-messages">{% for message in c.messages %}
+          <p class="admin-message role-{{ message.role }}"><b>{% if message.role == "user" %}Client{% elif message.role == "human" %}Conseiller{% else %}Assistant{% endif %}</b>{{ message.contenu }}</p>
+        {% endfor %}</div>
+      </details></li>
+    {% endfor %}</ul>
+    {% else %}<p class="admin-vide">Aucune conversation enregistrée.</p>{% endif %}
+  </section>
+
+<section class="admin-carte" aria-labelledby="titre-journal">
+  <div class="admin-carte-tete"><h2 id="titre-journal">Journal détaillé</h2><span class="admin-discret">Heures en UTC · 150 dernières étapes</span></div>
+  {% if traces %}
+  <div class="admin-tableau-defile admin-journal" tabindex="0" aria-label="Journal détaillé, défilant"><table class="admin-tableau compact">
+    <thead><tr><th>Heure</th><th>Étape</th><th>Agent</th><th>Détail</th><th class="nombre">Durée</th></tr></thead>
+    <tbody>{% for t in traces %}<tr class="{% if t.etape == 'erreur' %}ligne-erreur{% endif %}">
+      <td class="mono">{{ t.horodatage[11:19] }}</td>
+      <td>{{ etapes.get(t.etape, t.etape) }}</td>
+      <td>{{ noms_agents.get(t.agent, t.agent) if t.agent else "" }}</td>
+      <td>{% if t.outil %}<code>{{ t.outil }}</code>{% if t.arguments and t.arguments != "{}" %} <small class="mono">{{ t.arguments[:80] }}</small>{% endif %}{% else %}{{ t.erreur or t.decision or "" }}{% endif %}</td>
+      <td class="nombre mono">{% if t.duree_ms is number %}{% if t.duree_ms >= 1000 %}{{ (t.duree_ms / 1000)|round(1)|string|replace(".", ",") }} s{% else %}{{ t.duree_ms }} ms{% endif %}{% else %}—{% endif %}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="admin-vide">Aucune activité enregistrée.</p>{% endif %}
+</section>
+{% endblock %}

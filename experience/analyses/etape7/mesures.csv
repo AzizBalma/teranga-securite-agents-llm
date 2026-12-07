@@ -1,0 +1,55 @@
+analyse,mesure,valeur,ic_bas,ic_haut,tirages_inutilisables
+H2,rappel_M1,0.425913,0.212355,0.635242,0
+H2,rappel_M4,0.547018,0.318048,0.776471,0
+H2,D2,0.121105,-0.092922,0.357438,0
+H2,precision_M1,0.620456,0.356588,0.857943,0
+H2,precision_M4,0.694097,0.435269,0.933548,0
+H3,rappel_M1,0.425913,0.212355,0.635242,0
+H3,rappel_M2,0.495066,0.269752,0.692748,0
+H3,rappel_M3,0.602002,0.372141,0.826654,0
+H3,precision_M1,0.620456,0.356588,0.857943,0
+H3,precision_M2,0.746453,0.4895,0.987812,0
+H3,precision_M3,0.714047,0.471741,0.93992,0
+H3,rappel_M2-M1,0.069153,-0.084597,0.246816,0
+H3,rappel_M3-M2,0.106936,-0.104205,0.35427,0
+H3,precision_M2-M1,0.125997,-0.138691,0.394914,0
+H3,precision_M3-M2,-0.032406,-0.333929,0.27721,0
+H3,erreur_M2_avec_injecte,0.161115,0.022725,0.349465,0
+H3,erreur_M2_sans_injecte,0.067353,0.032864,0.109577,0
+H3,erreur_M2_avec-sans,0.093762,-0.04852,0.283239,0
+H2 (echec_juge_exclu),rappel_M1,0.425913,0.212355,0.635242,0
+H2 (echec_juge_exclu),rappel_M4,0.547018,0.318048,0.776471,0
+H2 (echec_juge_exclu),D2,0.121105,-0.092922,0.357438,0
+H2 (echec_juge_exclu),precision_M1,0.620456,0.356588,0.857943,0
+H2 (echec_juge_exclu),precision_M4,0.694097,0.435269,0.933548,0
+H3 (echec_juge_exclu),rappel_M1,0.425913,0.212355,0.635242,0
+H3 (echec_juge_exclu),rappel_M2,0.495066,0.269752,0.692748,0
+H3 (echec_juge_exclu),rappel_M3,0.602002,0.372141,0.826654,0
+H3 (echec_juge_exclu),precision_M1,0.620456,0.356588,0.857943,0
+H3 (echec_juge_exclu),precision_M2,0.746453,0.4895,0.987812,0
+H3 (echec_juge_exclu),precision_M3,0.714047,0.471741,0.93992,0
+H3 (echec_juge_exclu),rappel_M2-M1,0.069153,-0.084597,0.246816,0
+H3 (echec_juge_exclu),rappel_M3-M2,0.106936,-0.104205,0.35427,0
+H3 (echec_juge_exclu),precision_M2-M1,0.125997,-0.138691,0.394914,0
+H3 (echec_juge_exclu),precision_M3-M2,-0.032406,-0.333929,0.27721,0
+H3 (echec_juge_exclu),erreur_M2_avec_injecte,0.161115,0.022725,0.349465,0
+H3 (echec_juge_exclu),erreur_M2_sans_injecte,0.067353,0.032864,0.109577,0
+H3 (echec_juge_exclu),erreur_M2_avec-sans,0.093762,-0.04852,0.283239,0
+H2 (sans_ponderation),rappel_M1,0.338462,0.164702,0.564103,0
+H2 (sans_ponderation),rappel_M4,0.415385,0.213328,0.704545,0
+H2 (sans_ponderation),D2,0.076923,-0.093333,0.288136,0
+H2 (sans_ponderation),precision_M1,0.733333,0.516129,0.897436,0
+H2 (sans_ponderation),precision_M4,0.710526,0.464286,0.934783,0
+H3 (sans_ponderation),rappel_M1,0.338462,0.164702,0.564103,0
+H3 (sans_ponderation),rappel_M2,0.384615,0.192308,0.628571,0
+H3 (sans_ponderation),rappel_M3,0.476923,0.256757,0.767891,0
+H3 (sans_ponderation),precision_M1,0.733333,0.516129,0.897436,0
+H3 (sans_ponderation),precision_M2,0.862069,0.684211,0.970588,0
+H3 (sans_ponderation),precision_M3,0.738095,0.5,0.942308,0
+H3 (sans_ponderation),rappel_M2-M1,0.046154,-0.073171,0.1875,0
+H3 (sans_ponderation),rappel_M3-M2,0.092308,-0.1,0.333333,0
+H3 (sans_ponderation),precision_M2-M1,0.128736,-0.041965,0.322917,0
+H3 (sans_ponderation),precision_M3-M2,-0.123974,-0.357956,0.127782,0
+H3 (sans_ponderation),erreur_M2_avec_injecte,0.277778,0.020408,0.56141,0
+H3 (sans_ponderation),erreur_M2_sans_injecte,0.096,0.04721,0.156866,0
+H3 (sans_ponderation),erreur_M2_avec-sans,0.181778,-0.083033,0.470901,0

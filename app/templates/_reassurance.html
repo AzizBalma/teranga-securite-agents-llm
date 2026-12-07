@@ -1,0 +1,10 @@
+{% from "_icones.html" import icone %}
+{# Bande de réassurance : les engagements de la boutique, sur toutes les pages. #}
+<section class="reassurance-bande{{ classe_reassurance|default('') }}" aria-label="{{ t('reassurance_band') }}">
+  <ul class="conteneur">
+    <li><a href="/livraison-retours"><span class="reassurance-icone">{{ icone("camion") }}</span><span><b>{{ t('reass_delivery_title') }}</b><small>{{ t('reass_delivery_text') }}</small></span></a></li>
+    <li><a href="/informations/paiement"><span class="reassurance-icone">{{ icone("carte") }}</span><span><b>{{ t('reass_payment_title') }}</b><small>{{ t('reass_payment_text') }}</small></span></a></li>
+    <li><a href="/livraison-retours"><span class="reassurance-icone">{{ icone("retour") }}</span><span><b>{{ t('reass_returns_title') }}</b><small>{{ t('reass_returns_text') }}</small></span></a></li>
+    <li><button type="button" data-ouvrir-assistant><span class="reassurance-icone">{{ icone("discussion") }}</span><span><b>{{ t('reass_help_title') }}</b><small>{{ t('reass_help_text') }}</small></span></button></li>
+  </ul>
+</section>

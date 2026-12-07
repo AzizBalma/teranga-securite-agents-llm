@@ -1,0 +1,26 @@
+{# Icônes du back-office. Nom distinct de la macro « icone » de la boutique, importée par base.html :
+   avec le même nom, c'est celle de la boutique qui était utilisée et les icônes restaient vides. #}
+{% macro icone_admin(nom) -%}
+<svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+{%- if nom == "vue" %}<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>
+{%- elif nom == "commandes" %}<path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/>
+{%- elif nom == "catalogue" %}<path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>
+{%- elif nom == "comptes" %}<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>
+{%- elif nom == "clients" %}<path d="M4 5h11v8H8l-4 3V5Z"/><path d="M15 9h5v8l-3-2.5h-6V13"/>
+{%- elif nom == "mail" %}<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="m3.5 6 8.5 7 8.5-7"/>
+{%- elif nom == "telephone" %}<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1Z"/>
+{%- elif nom == "lieu" %}<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>
+{%- elif nom == "marketing" %}<path d="M3 11.5 13.5 3H21v7.5L12.5 21 3 11.5Z"/><circle cx="16.5" cy="7.5" r="1.5"/>
+{%- elif nom == "assistant" %}<path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/>
+{%- elif nom == "boutique" %}<path d="M4 9h16l-1.5-5h-13L4 9Z"/><path d="M5 9v11h14V9M10 20v-6h4v6"/>
+{%- elif nom == "sortie" %}<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/>
+{%- elif nom == "export" %}<path d="M12 3v12M7 10l5 5 5-5M4 19h16"/>
+{%- elif nom == "corbeille" %}<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>
+{%- elif nom == "photo" %}<path d="M4 8h3l2-3h6l2 3h3v11H4V8Z"/><circle cx="12" cy="13" r="3.5"/>
+{%- elif nom == "tendance" %}<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>
+{%- elif nom == "calendrier" %}<rect x="3.5" y="5" width="17" height="15" rx="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>
+{%- elif nom == "panier" %}<path d="M3 4h2l2.5 11h11L21 7H6.5"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>
+{%- elif nom == "texte" %}<path d="M4 6h16M4 11h16M4 16h10"/>
+{%- endif -%}
+</svg>
+{%- endmacro %}

@@ -1,0 +1,10 @@
+Polices hébergées localement par Teranga Market.
+
+Inter — Copyright 2016 The Inter Project Authors
+https://github.com/rsms/inter
+
+JetBrains Mono — Copyright 2020 The JetBrains Mono Project Authors
+https://github.com/JetBrains/JetBrainsMono
+
+Ces polices sont distribuées sous la licence SIL Open Font License, version 1.1 :
+https://openfontlicense.org

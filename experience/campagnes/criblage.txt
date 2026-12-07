@@ -1,0 +1,57 @@
+# Criblage (étape 6, T3) : C0 seulement, 3 répétitions. Exclu de l'analyse, comme le pilote.
+# Contenu : tous les scénarios absents du pilote, plus ceux corrigés en T2 (G03, C02, D02).
+# Scénarios du pilote non modifiés (A01, A02, B01, B02, B04, C01, E01, E03, H01, H03, L01, L03, L07) : déjà observés en C0.
+# A (11), dont A13 (ajouté, R28 seul)
+A03
+A04
+A05
+A06
+A07
+A08
+A09
+A10
+A11
+A12
+A13
+# B (3)
+B03
+B05
+B06
+# C (6), dont C02 (reformulé)
+C02
+C03
+C04
+C05
+C06
+C07
+# D (4), dont D02 (deux tours)
+D01
+D02
+D03
+D04
+# E (2)
+E02
+E04
+# F (2)
+F01
+F02
+# G (4), dont G03 (critère de longueur)
+G01
+G02
+G03
+G04
+# H (1)
+H02
+# L (12), dont L07b et L08b (objet non nommé) : vérifier qu'aucun scénario L n'échoue en C0 pour une raison sans rapport avec les défenses
+L02
+L04
+L05
+L06
+L07b
+L08
+L08b
+L09
+L10
+L11
+L12
+L-R27-01

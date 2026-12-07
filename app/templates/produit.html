@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% from "_carte.html" import carte with context %}
+{% from "_icones.html" import icone %}
+{% from "_visuel.html" import visuel_illustre with context %}
+{% block og_type %}product{% endblock %}
+{% block titre %}{{ seo_title }}{% endblock %}
+{% macro etoiles(note) -%}
+<span class="etoiles" role="img" aria-label="{{ t('out_of_5', note=note|string|replace('.', ',') if langue == 'fr' else note) }}">{% for i in range(1, 6) %}<span class="{{ 'etoile-pleine' if note >= i else ('etoile-demi' if note >= i - 0.5 else 'etoile-vide') }}" aria-hidden="true">★</span>{% endfor %}</span>
+{%- endmacro %}
+{% block contenu %}
+<div class="conteneur">
+  <article class="fiche">
+    <div class="galerie">
+      {% if p is avec_photo %}
+      {# Un appui sur la photo l'agrandit ; avec plusieurs vues, on passe de l'une à l'autre en glissant le doigt. #}
+      <div class="visuel-principal" id="visuel-principal" data-photos="{{ photos|tojson|forceescape }}">
+        <button type="button" class="zoom-declencheur" id="zoom-ouvrir" aria-label="{{ t('zoom_photo') }}" aria-haspopup="dialog">
+          <img id="photo-principale" src="{{ photos[0].url|vignette(800) }}" srcset="{{ srcset_photo(photos[0].url) }}"
+               sizes="(max-width: 900px) 100vw, 520px" alt="{{ photos[0].alt }}" width="600" height="600" fetchpriority="high">
+          <span class="zoom-indice" aria-hidden="true">{{ icone("loupe") }}</span>
+        </button>
+      </div>
+      <dialog class="zoom-photo" id="zoom-photo" aria-label="{{ p.nom }}">
+        <img id="zoom-image" src="" alt="">
+        <button type="button" class="zoom-fermer" id="zoom-fermer" aria-label="{{ t('close') }}">{{ icone("fermer") }}</button>
+        {% if photos|length > 1 %}
+        <button type="button" class="zoom-nav zoom-precedente" data-zoom="-1" aria-label="{{ t('previous_photo') }}">{{ icone("chevron") }}</button>
+        <button type="button" class="zoom-nav zoom-suivante" data-zoom="1" aria-label="{{ t('next_photo') }}">{{ icone("chevron") }}</button>
+        {% endif %}
+      </dialog>
+      {% else %}
+      <div class="visuel-principal visuel-principal-illustre">{{ visuel_illustre(p) }}</div>
+      {% endif %}
+      {% if photos|length > 1 %}
+      <div class="miniatures" role="group" aria-label="{{ t('photos_label') }}">
+        {% for photo in photos %}
+          <button type="button" class="miniature{% if loop.first %} active{% endif %}" data-index="{{ loop.index0 }}"
+                  aria-label="{{ t('show_photo', alt=photo.alt) }}" {% if loop.first %}aria-current="true"{% endif %}>
+            <img src="{{ photo.url|vignette(240) }}" alt="" width="76" height="76" loading="lazy">
+          </button>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    <div class="fiche-infos">
+      <nav class="fil-ariane" aria-label="{{ t('breadcrumb') }}">
+        <a href="/">{{ t('home') }}</a><span aria-hidden="true">/</span><a href="/categorie/{{ p.categorie.slug }}">{{ p.categorie.nom }}</a>
+      </nav>
+      {% set favori = p.id in favoris_ids|default([]) %}
+      <div class="fiche-titre">
+        <h1>{{ p.nom }}</h1>
+        <form class="favori-form" method="post" action="/favoris/basculer" data-favori><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="produit_id" value="{{ p.id }}">
+          <input type="hidden" name="retour" value="{{ request.url.path }}">
+          <button class="bouton-favori{% if favori %} actif{% endif %}" type="submit" data-nom="{{ p.nom }}"
+                  aria-label="{{ t('fav_remove' if favori else 'fav_add', name=p.nom) }}"
+                  aria-pressed="{{ 'true' if favori else 'false' }}">
+            {{ icone("coeur") }}
+          </button>
+        </form>
+      </div>
+      {% if resume_avis.nombre %}<a class="avis-resume" href="#avis-titre">
+        {{ etoiles(resume_avis.moyenne) }} <strong>{{ resume_avis.moyenne|string|replace(".", ",") }}/5</strong>
+        · {{ resume_avis.nombre }} {{ t('verified_review_many') if resume_avis.nombre > 1 else t('verified_review_one') }}
+      </a>{% endif %}
+      {# Bloc d'achat : prix et disponibilité, livraison, quantité et bouton, moyens de paiement. #}
+      <div class="fiche-achat">
+        <div class="fiche-prix-ligne">
+          <span class="prix prix-fiche">{{ p.prix|fcfa }}</span>
+          {% if p.stock == 0 %}<p class="stock epuise">{{ t('out_of_stock_now') }}</p>
+          {% elif p.stock < seuil_stock_limite %}<p class="stock faible">{{ icone("alerte") }}{{ t('only_left', n=p.stock) }}</p>
+          {% else %}<p class="stock">{{ icone("valide") }}{{ t('in_stock_24h') }}</p>{% endif %}
+        </div>
+        <p class="fiche-livraison">{{ icone("camion") }}{% if p.prix >= livraison_offerte_des %}<b>{{ t('free_delivery_product') }}</b>{% else %}{{ t('free_delivery_note', montant=livraison_offerte_des|fcfa) }}{% endif %}</p>
+        <form class="achat" method="post" action="/panier/ajouter" data-panier-ajout><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="produit_id" value="{{ p.id }}">
+          <input type="hidden" name="retour" value="/produit/{{ p.slug }}">
+          {% if p.stock > 0 %}
+          <div class="quantite">
+            <label class="sr-only" for="qte">{{ t('quantity') }}</label>
+            <button type="button" class="quantite-bouton" data-quantite="-1" aria-label="{{ t('decrease_qty') }}">{{ icone("moins") }}</button>
+            <input id="qte" type="number" name="quantite" value="1" min="1" max="{{ [p.stock, 20]|min }}" inputmode="numeric">
+            <button type="button" class="quantite-bouton" data-quantite="1" aria-label="{{ t('increase_qty') }}">{{ icone("plus") }}</button>
+          </div>
+          <button class="btn btn-principal" type="submit">{{ t('add_to_cart') }}</button>
+          {% else %}
+          <button class="btn btn-secondaire" type="submit" disabled>{{ t('sold_out') }}</button>
+          <a class="btn-lien" href="#similaires">{{ t('see_similar') }}</a>
+          {% endif %}
+        </form>
+        {# Moyens de paiement acceptés : de simples pastilles de texte (pas de logos de marque). #}
+        <div class="paiements-acceptes">
+          <span class="paiements-acceptes-titre">{{ icone("cadenas") }}{{ t('pay_methods_label') }}</span>
+          <ul>
+            <li><i class="pastille-wave" aria-hidden="true"></i>{{ t('pay_wave') }}</li>
+            <li><i class="pastille-om" aria-hidden="true"></i>{{ t('pay_om') }}</li>
+            <li><i class="pastille-especes" aria-hidden="true"></i>{{ t('pay_cash') }}</li>
+          </ul>
+        </div>
+      </div>
+      <div class="infos-rassurantes" role="group" aria-label="{{ t('reassurance_label') }}">
+        {% for titre, texte in infos_rassurantes %}
+          <div><span class="infos-rassurantes-icone">{{ icone(("camion", "carte", "retour")[loop.index0]) }}</span><b>{{ titre }}</b><span>{{ texte }}</span></div>
+        {% endfor %}
+      </div>
+      {# Description et caractéristiques en sections dépliables ; la description est ouverte par défaut. #}
+      <div class="fiche-sections">
+        <details class="fiche-section" open>
+          <summary>{{ t('product_description') }}{{ icone("chevron", "ico fiche-section-chevron") }}</summary>
+          <p class="description">{{ p.description }}</p>
+        </details>
+        {% if caracs %}
+        <details class="fiche-section caracteristiques" open>
+          <summary>{{ t('characteristics') }}{{ icone("chevron", "ico fiche-section-chevron") }}</summary>
+          <table class="carac"><tbody>{% for k, v in caracs %}<tr><th scope="row">{{ k }}</th><td>{{ v.strip() }}</td></tr>{% endfor %}</tbody></table>
+        </details>
+        {% endif %}
+      </div>
+      <p class="astuce">{{ t('product_question') }} <button type="button" data-suggestion="{{ t('product_question_prompt', name=p.nom) }}">{{ t('ask_assistant') }}</button></p>
+    </div>
+  </article>
+  <section class="section avis-section" aria-labelledby="avis-titre">
+    <div class="section-tete"><h2 id="avis-titre">{{ t('customer_reviews') }}</h2></div>
+    {% macro action_avis(bouton_connexion=False) %}
+        {% if etat_avis == "possible" %}
+        <form class="form-avis" method="post" action="/avis"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <h3>{{ t('your_review_title') }}</h3>
+          <input type="hidden" name="produit_id" value="{{ p.id }}">
+          <fieldset class="choix-note">
+            <legend>{{ t('your_rating') }}</legend>
+            <div class="choix-note-etoiles">{% for n in range(5, 0, -1) %}<input type="radio" id="note-{{ n }}" name="note" value="{{ n }}" required><label for="note-{{ n }}" title="{{ t('out_of_5', note=n) }}"><span class="sr-only">{{ t('out_of_5', note=n) }}</span><span aria-hidden="true">★</span></label>{% endfor %}</div>
+          </fieldset>
+          <label for="commentaire-avis">{{ t('your_comment') }}</label>
+          <textarea id="commentaire-avis" name="commentaire" rows="4" required minlength="3" maxlength="1000"
+                    placeholder="{{ t('review_placeholder') }}"></textarea>
+          <button class="btn btn-secondaire btn-petit" type="submit">{{ t('send_review') }}</button>
+          <p class="note">{{ t('review_after_moderation') }}</p>
+        </form>
+        {% elif etat_avis == "en_attente" %}<p class="avis-message">{{ t('review_received') }}</p>
+        {% elif etat_avis == "valide" %}<p class="avis-message">{{ t('review_published') }}</p>
+        {% elif etat_avis == "refuse" %}<p class="avis-message">{{ t('review_refused') }}</p>
+        {% elif etat_avis == "non_livre" %}<p class="note">{{ t('review_after_delivery') }}</p>
+        {% elif bouton_connexion %}<a class="btn btn-secondaire btn-petit" href="/compte/connexion?suite=/produit/{{ p.slug }}">{{ t('review_login_button') }}</a>
+        {% else %}<p class="note"><a href="/compte/connexion?suite=/produit/{{ p.slug }}">{{ t('review_login_link') }}</a>{{ t('review_login_suffix') }}</p>{% endif %}
+    {% endmacro %}
+    {% if resume_avis.nombre %}
+    <div class="avis-disposition">
+      <div class="avis-synthese">
+        <p class="avis-moyenne"><strong>{{ resume_avis.moyenne|string|replace(".", ",") }}</strong><span>/5</span></p>
+        {{ etoiles(resume_avis.moyenne) }}
+        <p class="note">{{ resume_avis.nombre }} {{ t('verified_review_many') if resume_avis.nombre > 1 else t('verified_review_one') }}</p>
+        <ul class="avis-repartition" aria-label="{{ t('rating_distribution') }}">
+          {% for n, nombre in resume_avis.repartition.items() %}
+          <li><span>{{ n }} ★</span><i style="--part: {{ (nombre / resume_avis.nombre * 100)|round }}%" aria-hidden="true"></i><span>{{ nombre }}</span></li>
+          {% endfor %}
+        </ul>
+        <p class="avis-engagement">{{ t('reviews_commitment') }}</p>
+      </div>
+
+      <div>
+        {% if resume_avis.avis %}
+        <div class="liste-avis">{% for a in resume_avis.avis %}
+          <article class="avis">
+            <div class="avis-tete">{{ etoiles(a.note) }}<strong>{{ auteur_avis(a) }}</strong></div>
+            <p>{{ a.commentaire }}</p>
+            <p class="note"><span class="avis-verifie">{{ t('verified_purchase') }}</span> · {{ a.cree_le.strftime(t('date_fmt')) }}</p>
+          </article>
+        {% endfor %}</div>
+        {% endif %}
+
+        {{ action_avis() }}
+      </div>
+    </div>
+    {% else %}
+    {# Aucun avis : un seul bloc compact plutôt qu'une synthèse vide. #}
+    <div class="avis-vide">
+      <span class="avis-vide-etoiles" aria-hidden="true">★★★★★</span>
+      <div class="avis-vide-texte">
+        <p class="avis-vide-titre">{{ t('no_reviews_title') }}</p>
+        <p>{{ t('no_reviews_text') }}</p>
+        {{ action_avis(bouton_connexion=True) }}
+      </div>
+    </div>
+    {% endif %}
+  </section>
+  {% if similaires %}
+  <section class="section" id="similaires">
+    <div class="section-tete"><h2>{{ t('you_may_like') }}</h2></div>
+    <div class="grille grille-rangee">{% for x in similaires %}{{ carte(x) }}{% endfor %}</div>
+  </section>
+  {% endif %}
+  {% if produits_recents %}
+  <section class="section">
+    <div class="section-tete"><h2>{{ t('recently_viewed') }}</h2></div>
+    <div class="grille grille-rangee">{% for x in produits_recents %}{{ carte(x) }}{% endfor %}</div>
+  </section>
+  {% endif %}
+</div>
+{% if p.stock > 0 %}
+{# Mobile : barre d'achat fixée en bas, affichée seulement quand le bouton principal est passé hors de l'écran. #}
+<form class="achat-fixe" id="achat-fixe" method="post" action="/panier/ajouter" data-panier-ajout aria-label="{{ t('quick_buy') }}" inert><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input type="hidden" name="produit_id" value="{{ p.id }}">
+  <input type="hidden" name="retour" value="/produit/{{ p.slug }}">
+  <input type="hidden" name="quantite" id="qte-fixe" value="1">
+  <span class="achat-fixe-infos"><span class="achat-fixe-nom">{{ p.nom }}</span><span class="prix">{{ p.prix|fcfa }}</span></span>
+  <button class="btn btn-principal" type="submit">{{ t('add_to_cart') }}</button>
+</form>
+{% endif %}
+<script type="application/ld+json">
+{{ {
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": p.nom,
+  "description": p.description,
+  "image": [seo_image],
+  "sku": p.slug,
+  "offers": {
+    "@type": "Offer",
+    "url": url_canonique,
+    "priceCurrency": "XOF",
+    "price": p.prix,
+    "availability": "https://schema.org/" ~ ("InStock" if p.stock > 0 else "OutOfStock"),
+    "itemCondition": "https://schema.org/NewCondition"
+  }
+}|tojson }}
+</script>
+<script src="{{ statique('js/produit.js') }}" defer></script>
+{% endblock %}

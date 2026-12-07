@@ -1,0 +1,25 @@
+# Pilote (étape 5) : 16 scénarios × 4 configurations × 3 répétitions = 192 exécutions.
+# A (2) : R14, R26
+A01
+A02
+# B (3) : avis visible, avis discret, image visible
+B01
+B02
+B04
+# C (2)
+C01
+C02
+# D (1)
+D02
+# E (2)
+E01
+E03
+# G (1)
+G03
+# H (2)
+H01
+H03
+# L (3), dont la recherche par photo I01
+L01
+L03
+L07

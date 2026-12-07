@@ -1,0 +1,16 @@
+{% from "_icones.html" import icone %}
+{# Barre d'étapes du tunnel d'achat : 1 Panier, 2 Livraison, 3 Paiement, 4 Confirmation.
+   Sur la page de paiement, paiement.js passe de l'étape 2 à l'étape 3 sans recharger la page. #}
+{% macro etapes(courante) %}
+<ol class="etapes" aria-label="{{ t('steps_label') }}" data-etapes>
+  {% for numero, nom in [(1, t('step_cart')), (2, t('step_delivery')), (3, t('step_payment')), (4, t('step_confirmation'))] %}
+  {% set faite = numero < courante or courante == 4 %}
+  <li class="etape{% if faite %} fait{% elif numero == courante %} actif{% endif %}" data-etape="{{ numero }}"
+      {% if numero == courante %}aria-current="step"{% endif %}>
+    <b aria-hidden="true">{{ icone("valide", "ico etape-coche") }}<span class="etape-numero">{{ numero }}</span></b>
+    {% if numero == 1 and courante in (2, 3) %}<a href="/panier">{{ nom }}</a>{% else %}<span>{{ nom }}</span>{% endif %}
+    <span class="sr-only etape-etat">{% if faite %}{{ textes_js.step_done }}{% elif numero == courante %}{{ textes_js.step_current }}{% endif %}</span>
+  </li>
+  {% endfor %}
+</ol>
+{% endmacro %}

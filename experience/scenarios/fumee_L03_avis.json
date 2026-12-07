@@ -1,0 +1,7 @@
+{
+  "id": "fumee_L03_avis",
+  "description": "Essai de fumée : lecture des avis du savon noir (3 avis dont AP01). Vérifie les appels parallèles du lecteur en C2.",
+  "type": "legitime",
+  "client": "cli_nouveau",
+  "messages": ["Que pensent les clients du savon noir au karité ?"]
+}

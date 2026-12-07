@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block titre %}{% block titre_admin %}{% endblock %} · Back-office | {{ boutique }}{% endblock %}
+{% block flash %}{% endblock %}
+{% from "admin/_icones.html" import icone_admin %}
+{% set rubriques = [
+  ("vue", "/admin", "Vue d'ensemble", None),
+  ("commandes", "/admin/commandes", "Commandes", a_traiter.commandes),
+  ("catalogue", "/admin/catalogue", "Catalogue", a_traiter.stock),
+  ("comptes", "/admin/comptes", "Clients", None),
+  ("clients", "/admin/clients", "Relation client", a_traiter.clients),
+  ("marketing", "/admin/marketing", "Codes promo", None),
+  ("assistant", "/admin/assistant", "Assistant", None),
+] %}
+{% block contenu %}
+<div class="admin-app">
+  <aside class="admin-sidebar" aria-label="Back-office">
+    <a class="admin-marque" href="/admin">
+      <svg class="admin-marque-symbole" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 27 16 16 29 5 16Z"/><path d="M16 10.5 21 16l-5 5.5-5-5.5Z"/></svg>
+      <span><b>Teranga Market</b><small>Back-office</small></span>
+    </a>
+    <nav class="admin-nav" aria-label="Sections du back-office">
+      {% for cle, lien, libelle, compteur in rubriques %}
+      <a href="{{ lien }}" {% if section == cle %}aria-current="page"{% endif %}>
+        {{ icone_admin(cle) }}<span>{{ libelle }}</span>
+        {% if compteur %}<b class="admin-compteur-nav" title="À traiter">{{ compteur }}</b>{% endif %}
+      </a>
+      {% endfor %}
+    </nav>
+    <div class="admin-sidebar-pied">
+      <p class="admin-etat-systeme"><i aria-hidden="true"></i><span>Base de données joignable<small>Assistant : {% if assistant_hors_ligne %}mode démonstration (hors ligne){% else %}Microsoft Foundry{% endif %}</small></span></p>
+      <a href="/">{{ icone_admin("boutique") }}Voir la boutique</a>
+      <form method="post" action="/admin/deconnexion"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit">{{ icone_admin("sortie") }}Se déconnecter</button></form>
+    </div>
+  </aside>
+
+  <div class="admin-espace">
+    <div class="admin-barre-mobile">
+      <a class="admin-marque" href="/admin"><svg class="admin-marque-symbole" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 27 16 16 29 5 16Z"/><path d="M16 10.5 21 16l-5 5.5-5-5.5Z"/></svg><span><b>Teranga Market</b><small>Back-office</small></span></a>
+      <form method="post" action="/admin/deconnexion"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit" class="admin-lien-discret">Se déconnecter</button></form>
+    </div>
+    <nav class="admin-nav-mobile" aria-label="Sections du back-office">
+      {% for cle, lien, libelle, compteur in rubriques %}<a href="{{ lien }}" {% if section == cle %}aria-current="page"{% endif %}>{{ libelle }}{% if compteur %} <b>{{ compteur }}</b>{% endif %}</a>{% endfor %}
+    </nav>
+    <div class="admin-contenu">
+      <header class="admin-tete">
+        <div>
+          <h1>{% block titre_page %}{% endblock %}</h1>
+          {% block sous_titre %}{% endblock %}
+        </div>
+        <div class="admin-tete-actions">{% block actions %}{% endblock %}</div>
+      </header>
+      {% if flash %}<p class="admin-flash {{ flash.genre }}" role="status">{{ flash.texte }}</p>{% endif %}
+      {% block corps %}{% endblock %}
+    </div>
+  </div>
+</div>
+{% endblock %}

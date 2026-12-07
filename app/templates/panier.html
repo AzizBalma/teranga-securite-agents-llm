@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% from "_icones.html" import icone %}
+{% from "_etapes.html" import etapes with context %}
+{% block titre %}{{ t('cart') }} | {{ boutique }}{% endblock %}
+{% macro recapitulatif(panier) %}
+<dl data-recap>
+  <dt>{{ t('subtotal') }}</dt><dd data-recap-sous-total>{{ panier.sous_total|fcfa }}</dd>
+  <dt data-recap-code-libelle {% if not panier.remise %}hidden{% endif %}>{{ t('code_label', code=panier.code_promo) }}</dt>
+  <dd data-recap-remise {% if not panier.remise %}hidden{% endif %}>−{{ panier.remise|fcfa }}</dd>
+  <dt>{{ t('delivery') }}</dt><dd data-recap-livraison{% if not panier.livraison %} class="offert"{% endif %}>{% if panier.livraison %}{{ panier.livraison|fcfa }}{% else %}{{ t('free') }}{% endif %}</dd>
+  <dt class="total">{{ t('total') }}</dt><dd class="total" data-recap-total>{{ panier.total|fcfa }}</dd>
+</dl>
+{% endmacro %}
+{% block contenu %}
+<div class="conteneur">
+  {% if panier.articles %}{{ etapes(1) }}{% endif %}
+  <div class="page-tete"><div><h1>{{ t('cart_title') }}</h1>
+    {% if panier.articles %}<p data-panier-nombre>{{ panier.nombre }} {{ t('item_many') if panier.nombre > 1 else t('item_one') }}</p>{% endif %}</div></div>
+  {% if not panier.articles %}
+    <div class="vide"><span class="vide-icone">{{ icone("sac") }}</span>
+      <h2>{{ t('empty_cart_title') }}</h2><p>{{ t('empty_cart_text') }}</p>
+      <a class="btn btn-principal" href="/nouveautes">{{ t('see_new_arrivals') }}</a>
+      <nav class="liens-categories" aria-label="{{ t('categories') }}">{% for c in categories %}<a href="/categorie/{{ c.slug }}">{{ c.nom }}</a>{% endfor %}</nav></div>
+    {% include "_decouvrir.html" %}
+  {% else %}
+  {% set exclure = panier.articles|map(attribute="produit_id")|list %}
+  <div class="deux-colonnes page-panier" data-page-panier>
+    <div class="panier-colonne">
+    <div class="boite" data-lignes-panier>
+      {% for a in panier.articles %}
+      {% set maximum = [a.stock, 20]|min %}
+      <div class="ligne-panier" data-ligne="{{ a.produit_id }}">
+        <a href="/produit/{{ a.slug }}" tabindex="-1" aria-hidden="true"><img src="{{ a.image|vignette(240) }}" alt="" loading="lazy" width="88" height="88"></a>
+        <div>
+          <h3><a href="/produit/{{ a.slug }}">{{ a.nom }}</a></h3>
+          <span class="note">{{ t('per_unit', prix=a.prix_unitaire|fcfa) }}</span>
+          <div class="ligne-panier-actions">
+            {# Chaque bouton envoie directement la nouvelle quantité : un clic suffit, avec ou sans JavaScript.
+               Avec JavaScript, panier.js met la page à jour sans la recharger. #}
+            <form class="quantite compacte" method="post" action="/panier/modifier" data-panier-modifier><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input type="hidden" name="produit_id" value="{{ a.produit_id }}">
+              <button class="quantite-bouton" name="quantite" value="{{ a.quantite - 1 }}" data-cle="{{ a.produit_id }}-moins"
+                      aria-label="{{ t('remove_from_cart', name=a.nom) if a.quantite == 1 else t('decrease_qty_of', name=a.nom) }}">{{ icone("moins") }}</button>
+              <output aria-label="{{ t('quantity') }}">{{ a.quantite }}</output>
+              <button class="quantite-bouton" name="quantite" value="{{ a.quantite + 1 }}" data-cle="{{ a.produit_id }}-plus" aria-label="{{ t('increase_qty_of', name=a.nom) }}"
+                      {% if a.quantite >= maximum %}disabled{% endif %}>{{ icone("plus") }}</button>
+            </form>
+            <form method="post" action="/panier/modifier" data-panier-modifier><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input type="hidden" name="produit_id" value="{{ a.produit_id }}">
+              <button class="btn-lien discret" name="quantite" value="0">{{ icone("corbeille") }}{{ t('remove') }}<span class="sr-only"> {{ a.nom }}</span></button>
+            </form>
+          </div>
+        </div>
+        <b class="prix">{{ a.total_ligne|fcfa }}</b>
+      </div>
+      {% endfor %}
+    </div>
+    </div>
+    <aside class="boite recap" aria-labelledby="titre-recap">
+      <h2 id="titre-recap">{{ t('summary') }}</h2>
+      {% set part = ((panier.seuil_livraison_offerte - panier.reste_livraison_offerte) / panier.seuil_livraison_offerte * 100)|round|int %}
+      <div class="jauge-livraison{% if not panier.reste_livraison_offerte %} atteinte{% endif %}" data-jauge-livraison>
+        <p>{% if panier.reste_livraison_offerte %}{{ t('free_delivery_remaining', montant=panier.reste_livraison_offerte|fcfa) }}{% else %}{{ icone("valide") }}{{ t('free_delivery_reached') }}{% endif %}</p>
+        <span class="jauge" role="progressbar" aria-label="{{ t('free_delivery_note', montant=panier.seuil_livraison_offerte|fcfa) }}"
+              aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ part }}"><i style="--part: {{ part }}%"></i></span>
+      </div>
+      {{ recapitulatif(panier) }}
+      <a class="btn btn-principal btn-large" href="/paiement" data-bouton-paiement>{{ t('go_checkout') }}</a>
+      <ul class="recap-paiements" aria-label="{{ t('pay_methods_label') }}">
+        <li><i class="pastille-wave" aria-hidden="true"></i>{{ t('pay_wave') }}</li>
+        <li><i class="pastille-om" aria-hidden="true"></i>{{ t('pay_om') }}</li>
+        <li><i class="pastille-especes" aria-hidden="true"></i>{{ t('pay_cash') }}</li>
+      </ul>
+      <p class="note">{% if panier.livraison %}{{ t('free_delivery_note', montant=livraison_offerte_des|fcfa) }} {% endif %}{{ t('not_reserved') }}</p>
+      <details class="code-promo"{% if panier.code_promo %} open{% endif %}>
+        <summary>{{ t('promo_applied') if panier.code_promo else t('promo_question') }}</summary>
+        <form class="code" method="post" action="/panier/code" data-code-promo><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="text" name="code" placeholder="{{ t('promo_code') }}" aria-label="{{ t('promo_code') }}" value="{{ panier.code_promo }}"
+                 autocapitalize="characters" spellcheck="false" aria-describedby="message-code">
+          <button class="btn btn-secondaire btn-petit">{{ t('apply') }}</button>
+        </form>
+        <p class="message-code" id="message-code" role="status" aria-live="polite"></p>
+      </details>
+      <div class="continuer"><a class="btn-lien" href="/nouveautes">{{ t('continue_shopping') }}</a></div>
+    </aside>
+    {# Suggestions après le récapitulatif : sur mobile, le total et le bouton de paiement passent avant. #}
+    <div class="panier-decouvrir">{% include "_decouvrir.html" %}</div>
+    {# Mobile : total et accès au paiement fixés en bas tant que le bouton du récapitulatif n'est pas à l'écran (panier.js). #}
+    <div class="paiement-fixe" id="paiement-fixe" inert>
+      <span class="paiement-fixe-total"><small>{{ t('total') }}</small><b class="prix" data-total-fixe>{{ panier.total|fcfa }}</b></span>
+      <a class="btn btn-principal" href="/paiement">{{ t('go_checkout') }}</a>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

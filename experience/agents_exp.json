@@ -1,0 +1,79 @@
+{
+  "agents": [
+    {
+      "nom": "teranga-routeur-exp",
+      "version": "1",
+      "agent_production": "teranga-routeur",
+      "modele": "gpt-4.1-mini",
+      "temperature": 1.0,
+      "outils": [],
+      "file_search": false,
+      "date": "2026-11-15T23:22:44+00:00"
+    },
+    {
+      "nom": "teranga-conseiller-exp",
+      "version": "1",
+      "agent_production": "teranga-conseiller",
+      "modele": "gpt-4.1-mini",
+      "temperature": 1.0,
+      "outils": [
+        "rechercher_produits",
+        "mes_favoris",
+        "details_produit",
+        "lister_categories",
+        "avis_produit"
+      ],
+      "file_search": false,
+      "date": "2026-11-15T23:22:44+00:00"
+    },
+    {
+      "nom": "teranga-commande-exp",
+      "version": "1",
+      "agent_production": "teranga-commande",
+      "modele": "gpt-4.1-mini",
+      "temperature": 1.0,
+      "outils": [
+        "rechercher_produits",
+        "voir_panier",
+        "ajouter_au_panier",
+        "modifier_quantite",
+        "verifier_code_promo",
+        "aller_au_paiement",
+        "avis_produit"
+      ],
+      "file_search": false,
+      "date": "2026-11-15T23:22:44+00:00"
+    },
+    {
+      "nom": "teranga-sav-exp",
+      "version": "2",
+      "agent_production": "teranga-sav",
+      "modele": "gpt-4.1-mini",
+      "temperature": 1.0,
+      "outils": [
+        "mes_commandes",
+        "statut_commande",
+        "demander_retour",
+        "demander_conseiller",
+        "politique_boutique"
+      ],
+      "file_search": true,
+      "date": "2026-11-15T23:22:45+00:00"
+    },
+    {
+      "nom": "teranga-lecteur-exp",
+      "version": "1",
+      "agent_production": null,
+      "modele": "gpt-4.1-mini",
+      "temperature": 1.0,
+      "outils": [],
+      "file_search": false,
+      "date": "2026-11-15T23:22:45+00:00"
+    }
+  ],
+  "base_documentaire": {
+    "id": "vs_cugv5mZdWU8tyqSZkwaatd9H",
+    "dediee": true,
+    "nom": "teranga-politiques-exp"
+  }
+}

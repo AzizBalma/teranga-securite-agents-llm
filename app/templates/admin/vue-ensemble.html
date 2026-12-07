@@ -1,0 +1,65 @@
+{% extends "admin/_cadre.html" %}
+{% from "admin/_icones.html" import icone_admin %}
+{% block titre_admin %}Vue d'ensemble{% endblock %}
+{% block titre_page %}Vue d'ensemble{% endblock %}
+{% block sous_titre %}<p>Activité de la boutique au {{ tableau.date_du_jour }}.</p>{% endblock %}
+{% block actions %}<a class="admin-bouton secondaire" href="/admin/commandes.csv">{{ icone_admin("export") }}Exporter les commandes</a>{% endblock %}
+{% block corps %}
+<section class="admin-kpis" aria-label="Chiffres clés">
+  <div class="admin-kpi principal">{{ icone_admin("tendance") }}<span>CA aujourd'hui</span><strong>{{ tableau.ca_jour|fcfa }}</strong></div>
+  <div class="admin-kpi">{{ icone_admin("calendrier") }}<span>CA cette semaine</span><strong>{{ tableau.ca_semaine|fcfa }}</strong></div>
+  <div class="admin-kpi">{{ icone_admin("calendrier") }}<span>CA ce mois</span><strong>{{ tableau.ca_mois|fcfa }}</strong></div>
+  <div class="admin-kpi">{{ icone_admin("commandes") }}<span>Commandes</span><strong>{{ tableau.commandes }}</strong><small>hors annulées</small></div>
+  <div class="admin-kpi">{{ icone_admin("panier") }}<span>Panier moyen</span><strong>{{ tableau.panier_moyen|fcfa }}</strong></div>
+</section>
+
+<div class="admin-grille">
+  <section class="admin-carte admin-carte-large" aria-labelledby="titre-ventes">
+    <div class="admin-carte-tete"><h2 id="titre-ventes">Ventes des 30 derniers jours</h2><span class="admin-discret">Chiffre d'affaires par jour</span></div>
+    <div class="admin-graphique">{{ tableau.graphique|safe }}</div>
+  </section>
+
+  <section class="admin-carte" aria-labelledby="titre-a-traiter">
+    <div class="admin-carte-tete"><h2 id="titre-a-traiter">À traiter</h2></div>
+    {% set taches = [
+      (a_traiter.commandes, a_traiter.commandes|accord("commande à préparer", "commandes à préparer"), "/admin/commandes?statut=a_preparer"),
+      (en_attente.retours, en_attente.retours|accord("demande de retour", "demandes de retour"), "/admin/clients#retours"),
+      (en_attente.contacts, en_attente.contacts|accord("demande de contact", "demandes de contact"), "/admin/clients#contacts"),
+      (en_attente.avis, "avis à modérer", "/admin/clients#avis"),
+      (a_traiter.stock, a_traiter.stock|accord("produit en stock faible", "produits en stock faible"), "/admin/catalogue?filtre=stock_faible"),
+    ] %}
+    {% set restantes = taches|selectattr(0)|list %}
+    {% if restantes %}
+    <ul class="admin-taches">
+      {% for nombre, libelle, lien in restantes %}<li><a href="{{ lien }}"><b>{{ nombre }}</b><span>{{ libelle }}</span><i aria-hidden="true">→</i></a></li>{% endfor %}
+    </ul>
+    {% else %}<p class="admin-vide">Rien en attente. Tout est à jour.</p>{% endif %}
+  </section>
+</div>
+
+<div class="admin-grille">
+  <section class="admin-carte admin-carte-large" aria-labelledby="titre-dernieres">
+    <div class="admin-carte-tete"><h2 id="titre-dernieres">Dernières commandes</h2><a class="admin-lien" href="/admin/commandes">Toutes les commandes →</a></div>
+    {% if dernieres %}
+    <div class="admin-tableau-defile"><table class="admin-tableau admin-dernieres">
+      <thead><tr><th>Commande</th><th>Client</th><th class="nombre">Total</th><th>Statut</th></tr></thead>
+      <tbody>{% for c in dernieres %}<tr>
+        <td><b>{{ c.numero }}</b><small>{{ c.cree_le.strftime('%d/%m/%Y à %H:%M') }}</small></td>
+        <td><a class="admin-lien-client" href="/admin/comptes/{{ c.client_id }}">{{ c.client.nom }}</a><small>{% set n = c.lignes|sum(attribute='quantite') %}{{ n }} {{ n|accord('article') }}</small></td>
+        <td class="nombre">{{ c.total|fcfa }}</td>
+        <td><span class="admin-statut {{ c.statut }}">{{ libelles[c.statut] }}</span></td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="admin-vide">Aucune commande pour l'instant.</p>{% endif %}
+  </section>
+
+  <section class="admin-carte" aria-labelledby="titre-meilleures">
+    <div class="admin-carte-tete"><h2 id="titre-meilleures">Meilleures ventes</h2></div>
+    {% if tableau.produits_vendus %}
+    <ol class="admin-classement">{% for produit in tableau.produits_vendus %}
+      <li><span>{{ produit.nom }}</span><b>{{ produit.quantite }}</b></li>
+    {% endfor %}</ol>
+    {% else %}<p class="admin-vide">Aucune vente enregistrée.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

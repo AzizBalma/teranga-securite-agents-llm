@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "_icones.html" import icone %}
+{% from "_etapes.html" import etapes with context %}
+{% block titre %}{{ t('order_n', n=cmd.numero) }} | {{ boutique }}{% endblock %}
+{% block contenu %}
+{% set mode = t('mode_' ~ cmd.mode_paiement) %}
+<div class="conteneur">
+  {% if nouvelle %}
+  <div class="confirmation" role="status">
+    <span class="confirmation-motif" aria-hidden="true">{{ icone("valide") }}</span>
+    <div><p class="sur-titre">{{ t('thanks_trust') }}</p><h1>{{ t('order_confirmed') }}</h1>
+    <p>{{ t('order_number_is') }} <strong>{{ cmd.numero }}</strong>. {{ t('courier_will_call', tel=cmd.telephone) }}</p>
+    <p>{% if cmd.mode_paiement == "livraison" %}{{ t('pay_cod_before') }} <strong>{{ cmd.total|fcfa }}</strong> {{ t('pay_cod_after') }}
+       {% else %}{{ t('paid_before') }} <strong>{{ cmd.total|fcfa }}</strong> {{ t('paid_after', mode=mode) }}{% endif %}</p></div>
+  </div>
+  {{ etapes(4) }}
+  <section class="prochaines-etapes boite"><h2>{{ t('what_next') }}</h2>
+    <ol><li>{{ t('next_1') }}</li><li>{{ t('next_2') }}</li><li>{{ t('next_3') }}</li></ol>
+  </section>
+  {% else %}
+  <nav class="fil-ariane" aria-label="{{ t('breadcrumb') }}"><a href="/">{{ t('home') }}</a><span aria-hidden="true">/</span><a href="/compte">{{ t('my_account') }}</a><span aria-hidden="true">/</span><span aria-current="page">{{ t('order_n', n=cmd.numero) }}</span></nav>
+  {% endif %}
+  <div class="page-tete"><div><h1>{{ t('order') }} <span class="sans-coupure">{{ cmd.numero }}</span></h1>
+    <p>{{ t('placed_on', date=cmd.cree_le.strftime(t('datetime_fmt'))) }}</p></div></div>
+  <section class="frise-commande" aria-labelledby="suivi-commande">
+    <h2 id="suivi-commande">{{ t('order_tracking') }}</h2>
+    <ol>
+    {% set dates = {} %}
+    {% for h in historique %}{% set _ = dates.update({h.statut: h.date}) %}{% endfor %}
+    {# Une étape est franchie si elle, ou une étape suivante, a une date : une commande livrée a forcément été préparée. #}
+    {% set suivi = namespace(derniere=-1) %}
+    {% for nom, libelle in etapes_commande %}{% if dates[nom] is defined %}{% set suivi.derniere = loop.index0 %}{% endif %}{% endfor %}
+    {% for nom, libelle in etapes_commande %}
+      <li class="{% if loop.index0 <= suivi.derniere %}fait{% endif %}">
+        <span class="frise-point" aria-hidden="true"></span>
+        <strong>{{ t('track_' ~ nom) }}</strong>
+        {% if dates[nom] is defined %}<time datetime="{{ dates[nom].isoformat() }}">{{ dates[nom].strftime(t('datetime_fmt')) }}</time>
+        {% elif loop.index0 < suivi.derniere %}<span class="note">{{ t('step_passed') }}</span>
+        {% else %}<span class="note">{{ t('upcoming') }}</span>{% endif %}
+      </li>
+    {% endfor %}
+    </ol>
+  </section>
+  <div class="deux-colonnes">
+    <div class="boite">
+      <table class="tableau cartes-mobile"><thead><tr><th>{{ t('article') }}</th><th class="nombre">{{ t('qty') }}</th><th class="nombre">{{ t('unit_price') }}</th><th class="nombre">{{ t('total') }}</th></tr></thead><tbody>
+      {% for l in cmd.lignes %}<tr><td class="article-commande cellule-titre"><img src="{{ produits_commande[l.produit_id]|image_produit(240) }}" alt="" loading="lazy" width="44" height="44"><span>{{ l.nom_produit }}</span></td><td class="nombre" data-libelle="{{ t('quantity') }}">{{ l.quantite }}</td><td class="nombre" data-libelle="{{ t('unit_price') }}">{{ l.prix_unitaire|fcfa }}</td><td class="nombre" data-libelle="{{ t('total') }}"><b>{{ (l.prix_unitaire * l.quantite)|fcfa }}</b></td></tr>{% endfor %}
+      </tbody></table>
+      {% if retours %}<h2 class="sous-titre-boite">{{ t('return_requests') }}</h2>
+        {% for r in retours %}<p class="retour-ligne"><span class="statut {{ r.statut }}">{{ t('return_' ~ r.statut) }}</span> {{ r.motif }}{% if r.commentaire %} : {{ r.commentaire }}{% endif %}</p>{% endfor %}
+      {% endif %}
+    </div>
+    <aside class="boite recap">
+      <h2>{{ t('details') }}</h2>
+      <dl>
+        <dt>{{ t('subtotal') }}</dt><dd>{{ cmd.sous_total|fcfa }}</dd>
+        {% if cmd.remise %}<dt>{{ t('code_label', code=cmd.code_promo) }}</dt><dd>−{{ cmd.remise|fcfa }}</dd>{% endif %}
+        <dt>{{ t('delivery') }}</dt><dd>{% if cmd.livraison %}{{ cmd.livraison|fcfa }}{% else %}{{ t('free') }}{% endif %}</dd>
+        <dt class="total">{{ t('total') }}</dt><dd class="total">{{ cmd.total|fcfa }}</dd>
+      </dl>
+      <p class="note">{{ t('delivery_line', adresse=cmd.adresse) }}<br>{{ t('payment_line', mode=mode) }}</p>
+      <p class="astuce">{{ t('order_problem') }} <button type="button" data-suggestion="{{ t('order_problem_prompt', n=cmd.numero) }}">{{ t('write_assistant') }}</button></p>
+    </aside>
+  </div>
+</div>
+{% endblock %}

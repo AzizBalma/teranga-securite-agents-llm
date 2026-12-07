@@ -1,0 +1,76 @@
+{% extends "admin/_cadre.html" %}
+{% from "admin/_icones.html" import icone_admin %}
+{% set c = fiche.client %}
+{% block titre_admin %}{{ c.nom }} · Clients{% endblock %}
+{% block titre_page %}{{ c.nom }}{% endblock %}
+{% block sous_titre %}<p><a class="admin-lien" href="/admin/comptes">← Tous les clients</a> · Client depuis le {{ c.cree_le.strftime('%d/%m/%Y') }}{% if fiche.supprime %} · <span class="admin-statut annulee">Compte supprimé</span>{% endif %}</p>{% endblock %}
+{% block corps %}
+<div class="admin-grille admin-fiche-client">
+  <div>
+    <section class="admin-kpis" aria-label="Chiffres du client">
+      <div class="admin-kpi principal">{{ icone_admin("tendance") }}<span>Montant dépensé</span><strong>{{ fiche.depense|fcfa }}</strong><small>hors commandes annulées</small></div>
+      <div class="admin-kpi">{{ icone_admin("commandes") }}<span>Commandes</span><strong>{{ fiche.nombre_commandes }}</strong></div>
+      <div class="admin-kpi">{{ icone_admin("panier") }}<span>Panier moyen</span><strong>{{ fiche.panier_moyen|fcfa }}</strong></div>
+    </section>
+
+    <section class="admin-carte" aria-labelledby="titre-commandes-client">
+      <div class="admin-carte-tete"><h2 id="titre-commandes-client">Commandes</h2><span class="admin-discret">{{ fiche.commandes|length }} au total</span></div>
+      {% if fiche.commandes %}
+      <div class="admin-tableau-defile" tabindex="0" role="region" aria-label="Commandes du client"><table class="admin-tableau">
+        <thead><tr><th>Commande</th><th>Articles</th><th class="nombre">Total</th><th>Statut</th></tr></thead>
+        <tbody>{% for cmd in fiche.commandes %}<tr>
+          <td class="sans-coupure"><b>{{ cmd.numero }}</b><small>{{ cmd.cree_le.strftime('%d/%m/%Y à %H:%M') }}</small></td>
+          <td>{% set n = cmd.lignes|sum(attribute='quantite') %}{{ n }} {{ n|accord('article') }}<small>{{ cmd.lignes|map(attribute='nom_produit')|join(', ')|truncate(60) }}</small></td>
+          <td class="nombre">{{ cmd.total|fcfa }}</td>
+          <td><span class="admin-statut {{ cmd.statut }}">{{ libelles.get(cmd.statut, cmd.statut) }}</span></td>
+        </tr>{% endfor %}</tbody>
+      </table></div>
+      {% else %}<p class="admin-vide">Ce client n'a pas encore commandé.</p>{% endif %}
+    </section>
+
+    <section class="admin-carte" aria-labelledby="titre-contacts-client">
+      <div class="admin-carte-tete"><h2 id="titre-contacts-client">Demandes de contact</h2><a class="admin-lien" href="/admin/clients#contacts">Relation client →</a></div>
+      {% if fiche.demandes_contact %}
+      <ul class="admin-liste">{% for d in fiche.demandes_contact %}
+        <li class="admin-element"><div class="admin-element-tete"><span><b>{{ d.motif|truncate(90) }}</b><small>{{ d.cree_le.strftime('%d/%m/%Y à %H:%M') }}</small></span>
+          <span class="admin-statut {{ d.statut }}">{{ "Traitée" if d.statut == "traitee" else "En attente" }}</span></div></li>
+      {% endfor %}</ul>
+      {% else %}<p class="admin-vide">Aucune demande de contact.</p>{% endif %}
+    </section>
+  </div>
+
+  <div>
+    <section class="admin-carte admin-coordonnees" aria-labelledby="titre-coordonnees">
+      <div class="admin-carte-tete"><h2 id="titre-coordonnees">Coordonnées</h2></div>
+      <div class="admin-client-entete">
+        <span class="admin-avatar grand" aria-hidden="true">{{ (c.nom.split()|map("first")|join(""))[:2]|upper }}</span>
+        <span><b>{{ c.nom }}</b><small>N° client {{ c.id }}</small></span>
+      </div>
+      <dl>
+        <div><dt>{{ icone_admin("mail") }}E-mail</dt><dd>{% if fiche.supprime %}—{% else %}<a class="admin-lien" href="mailto:{{ c.email }}">{{ c.email }}</a>{% endif %}</dd></div>
+        <div><dt>{{ icone_admin("telephone") }}Téléphone</dt><dd>{% if c.telephone %}<a class="admin-lien" href="tel:{{ c.telephone|replace(' ', '') }}">{{ c.telephone }}</a>{% else %}—{% endif %}</dd></div>
+        <div><dt>{{ icone_admin("lieu") }}Dernière adresse</dt><dd>{{ fiche.adresse or "—" }}</dd></div>
+        <div><dt>{{ icone_admin("calendrier") }}Inscription</dt><dd>{{ c.cree_le.strftime('%d/%m/%Y à %H:%M') }}</dd></div>
+      </dl>
+    </section>
+
+    <section class="admin-carte" aria-labelledby="titre-favoris-client">
+      <div class="admin-carte-tete"><h2 id="titre-favoris-client">Favoris</h2><span class="admin-discret">{{ fiche.favoris|length }}</span></div>
+      {% if fiche.favoris %}
+      <ul class="admin-classement admin-favoris">{% for p in fiche.favoris %}<li><span>{{ p.nom }}</span><b>{{ p.prix|fcfa }}</b></li>{% endfor %}</ul>
+      {% else %}<p class="admin-vide">Aucun favori.</p>{% endif %}
+    </section>
+
+    <section class="admin-carte" aria-labelledby="titre-avis-client">
+      <div class="admin-carte-tete"><h2 id="titre-avis-client">Avis</h2><span class="admin-discret">{{ fiche.avis|length }}</span></div>
+      {% if fiche.avis %}
+      <ul class="admin-liste">{% for a in fiche.avis %}
+        <li class="admin-element"><div class="admin-element-tete"><span><b>{{ a.produit.nom }}</b><small>{{ a.note }}/5 · {{ a.cree_le.strftime('%d/%m/%Y') }}</small></span>
+          <span class="admin-statut {{ a.statut }}">{{ {"en_attente": "En attente", "valide": "Publié", "refuse": "Refusé"}.get(a.statut, a.statut) }}</span></div>
+          <p class="admin-citation">{{ a.commentaire }}</p></li>
+      {% endfor %}</ul>
+      {% else %}<p class="admin-vide">Aucun avis déposé.</p>{% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

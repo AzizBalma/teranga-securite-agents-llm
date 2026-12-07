@@ -1,0 +1,306 @@
+<!doctype html>
+{% from "_icones.html" import icone %}
+{% set admin = request.url.path.startswith('/admin') %}
+{# Retour après changement de langue : même page, mêmes paramètres (recherche, filtres). #}
+{% set retour_langue = (request.url.path ~ ('?' ~ request.url.query if request.url.query else ''))|urlencode %}
+<html lang="{{ langue|default('fr') }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf-token" content="{{ csrf_token|default('') }}">
+<title>{% block titre %}{{ seo_title|default(boutique) }}{% endblock %}</title>
+<meta name="description" content="{{ seo_description }}">
+<link rel="canonical" href="{{ url_canonique }}">
+<meta property="og:type" content="{% block og_type %}website{% endblock %}">
+<meta property="og:site_name" content="{{ boutique }}">
+<meta property="og:locale" content="{{ locale|default('fr_FR') }}">
+<meta property="og:title" content="{{ seo_title|default(boutique) }}">
+<meta property="og:description" content="{{ seo_description }}">
+<meta property="og:url" content="{{ url_canonique }}">
+<meta property="og:image" content="{{ seo_image }}">
+<meta property="og:image:alt" content="{{ t('og_image_alt', boutique=boutique) }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ seo_title|default(boutique) }}">
+<meta name="twitter:description" content="{{ seo_description }}">
+<meta name="twitter:image" content="{{ seo_image }}">
+<link rel="preload" href="/static/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ statique('fonts/polices.css') }}">
+<link rel="stylesheet" href="{{ statique('css/theme.css') }}">
+<link rel="stylesheet" href="{{ statique('css/style.css') }}">
+{% if not admin %}<link rel="stylesheet" href="{{ statique('css/vitrine.css') }}">{% endif %}
+{% if admin %}<link rel="stylesheet" href="{{ statique('css/admin.css') }}">{% endif %}
+<link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0B1228">
+{# Textes du JavaScript dans la langue du visiteur : bloc de données, jamais exécuté (compatible avec la CSP). #}
+<script type="application/json" id="textes-js">{{ textes_js|default({})|tojson }}</script>
+<script src="{{ statique('js/textes.js') }}" defer></script>
+</head>
+<body class="{% if admin %}page-admin{% endif %}">
+<a class="lien-contenu" href="#contenu-principal">{{ t('skip_content') }}</a>
+{% if not admin %}<div class="annonce" id="annonce-livraison">
+  <div class="conteneur annonce-interieur">
+    {# Trois messages qui se relaient (le premier seul si l'utilisateur préfère réduire les animations) ; pause au survol. #}
+    <div class="annonce-messages">
+      <span>{{ t('delivery_banner', montant=livraison_offerte_des|fcfa) }}</span>
+      <span>{{ t('annonce_payment') }}</span>
+      <span>{{ t('annonce_returns') }}</span>
+    </div>
+    <button type="button" id="fermer-annonce" aria-label="{{ t('close') }}">{{ icone("fermer") }}</button>
+  </div>
+</div>
+<header class="entete">
+  <div class="conteneur">
+    <div class="entete-ligne">
+      <button class="menu-bouton" id="ouvrir-menu" type="button" aria-controls="menu-mobile" aria-expanded="false" aria-haspopup="dialog">
+        {{ icone("menu", "ico menu-icone") }}<span>{{ t('menu') }}</span>
+      </button>
+      <a class="logo" href="/" aria-label="{{ boutique }}, {{ t('home')|lower }}">
+        <svg class="logo-symbole" viewBox="0 0 36 36" aria-hidden="true">
+          <path d="M4 8h28M4 18h28M4 28h28M10 4v28M18 4v28M26 4v28" />
+          <path class="logo-losange" d="m18 5 7 13-7 13-7-13Z" />
+        </svg>
+        <span class="logo-mots"><b>Teranga</b><span>Market</span></span>
+      </a>
+      <form class="recherche" action="/recherche" role="search" data-recherche>
+        <label for="q" class="sr-only">{{ t('search') }}</label>
+        <input id="q" name="q" type="search" placeholder="{{ t('search_placeholder') }}" value="{{ q or '' }}" autocomplete="off"
+               role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions-recherche">
+        <button type="submit" aria-label="{{ t('search') }}">{{ icone("recherche") }}</button>
+        <ul class="suggestions-recherche" id="suggestions-recherche" role="listbox" aria-label="{{ t('search_suggestions') }}" hidden></ul>
+      </form>
+      <nav class="actions" aria-label="{{ t('account_cart') }}">
+        {% if client %}
+          <a class="action action-compte" href="/compte">{{ icone("compte", "ico action-icone") }}<span class="libelle">{{ client.nom.split()[0] }}</span></a>
+          {# Cloche : sans JavaScript, simple lien vers la page des notifications ; notifications.js en fait un panneau. #}
+          <div class="notif" data-notifications>
+            <a class="action action-notif" href="/compte/notifications" id="notif-bouton" aria-controls="notif-panneau"
+               data-libelle="{{ t('notifications') }}" data-libelle-non-lues="{{ t('notif_unread_count', n='{n}') }}"
+               aria-label="{{ t('notifications') }}{% if nb_notifications %}, {{ t('notif_unread_count', n=nb_notifications) }}{% endif %}">
+              {{ icone("cloche", "ico action-icone") }}<span class="pastille pastille-notif" data-compteur-notif {% if not nb_notifications %}hidden{% endif %}>{{ nb_notifications if nb_notifications < 100 else '99+' }}</span>
+            </a>
+            <div class="notif-panneau" id="notif-panneau" role="dialog" aria-labelledby="notif-panneau-titre" hidden>
+              <div class="notif-panneau-tete">
+                <b id="notif-panneau-titre">{{ t('notifications') }}</b>
+                <button type="button" class="btn-lien" data-notif-tout-lire {% if not nb_notifications %}hidden{% endif %}>{{ t('notif_mark_all') }}</button>
+              </div>
+              <ul class="notif-liste" data-notif-liste aria-busy="true"></ul>
+              <a class="notif-panneau-pied" href="/compte/notifications">{{ t('notif_see_all') }}</a>
+            </div>
+          </div>
+        {% else %}
+          <a class="action action-compte" href="/compte/connexion">{{ icone("compte", "ico action-icone") }}<span class="libelle">{{ t('sign_in') }}</span></a>
+        {% endif %}
+        <a class="action action-favoris" href="/compte/favoris" title="{{ t('favorites') }}" data-libelle="{{ t('favorites') }}"
+           aria-label="{{ t('favorites') }}{% if nb_favoris %}, {{ nb_favoris }}{% endif %}">{{ icone("coeur", "ico action-icone") }}<span class="pastille pastille-notif" data-compteur-favoris {% if not nb_favoris %}hidden{% endif %}>{{ nb_favoris if nb_favoris < 100 else '99+' }}</span></a>
+        <a class="action action-panier" href="/panier">{{ icone("sac", "ico action-icone") }}<span class="libelle">{{ t('cart') }}</span><span class="pastille" id="compteur-panier" data-compteur-panier>{{ nb_panier }}</span><span class="sr-only"> {{ t('items') }}</span></a>
+        <span class="selecteur-langue" role="group" aria-label="{{ t('language') }}"><a href="/langue/fr?retour={{ retour_langue }}" lang="fr" {% if langue|default('fr') == 'fr' %}aria-current="true"{% endif %}>FR</a><a href="/langue/en?retour={{ retour_langue }}" lang="en" {% if langue == 'en' %}aria-current="true"{% endif %}>EN</a></span>
+      </nav>
+    </div>
+  </div>
+  <div class="entete-nav">
+  <div class="conteneur">
+    <nav class="nav-cats" aria-label="{{ t('categories') }}">
+      <a class="nav-lien" href="/nouveautes" {% if request.url.path == '/nouveautes' %}aria-current="page"{% endif %}>{{ t('new_arrivals') }}</a>
+      {% for c in categories %}
+        {# Produits phares : au survol, ou au clavier avec le bouton chevron (Échap referme). #}
+        <div class="nav-categorie">
+          <a class="nav-lien" href="/categorie/{{ c.slug }}" {% if slug == c.slug %}aria-current="page"{% endif %}>{{ c.nom }}</a>
+          <button class="nav-deplier" type="button" aria-expanded="false" aria-controls="menu-{{ c.slug }}"
+                  aria-label="{{ t('show_featured', category=c.nom) }}">{{ icone("chevron", "ico nav-chevron") }}</button>
+          <div class="menu-produits" id="menu-{{ c.slug }}" role="group" aria-label="{{ t('featured_products', category=c.nom) }}" style="--tuile-couleur: {{ c.couleur }}">
+            <div class="menu-produits-liste">
+            <p class="menu-produits-titre">{{ t('featured_products', category=c.nom) }}</p>
+            {% for p in c.produits|sort(attribute="nouveaute", reverse=true) %}
+              {% if p.en_ligne and loop.index <= 3 %}
+                <a class="menu-produit" href="/produit/{{ p.slug }}">
+                  <img src="{{ p|image_produit(112) }}" alt="" loading="lazy" width="56" height="56">
+                  <span><b>{{ p.nom }}</b><strong>{{ p.prix|fcfa }}</strong></span>
+                </a>
+              {% endif %}
+            {% endfor %}
+            </div>
+            {% set vedette = c.produits|selectattr("en_ligne")|select("avec_photo")|first %}
+            <a class="menu-tous menu-vedette" href="/categorie/{{ c.slug }}">
+              {% if vedette %}<img src="{{ vedette|image_produit(480) }}" alt="" loading="lazy" width="200" height="150">{% endif %}
+              <span class="menu-vedette-texte"><b>{{ c.nom }}</b><small>{{ c.accroche }}</small><span class="lien-action">{{ t('see_category') }}</span></span>
+            </a>
+          </div>
+        </div>
+      {% endfor %}
+    </nav>
+  </div>
+  </div>
+</header>
+{# Bande de réassurance sur toutes les pages ; l'accueil l'intègre sous son visuel (reassurance_integree). #}
+{% if not reassurance_integree|default(false) %}{% include "_reassurance.html" %}{% endif %}
+
+<div class="voile-menu" id="voile-menu" hidden></div>
+<div class="menu-mobile" id="menu-mobile" role="dialog" aria-modal="true" aria-labelledby="menu-mobile-titre" hidden>
+  <div class="menu-mobile-tete">
+    <b id="menu-mobile-titre">{{ t('menu') }}</b>
+    <button type="button" id="fermer-menu" aria-label="{{ t('close_menu') }}">{{ icone("fermer") }}</button>
+  </div>
+  <nav class="menu-mobile-section" aria-labelledby="menu-mobile-boutique">
+    <p class="menu-mobile-label" id="menu-mobile-boutique">{{ t('shop') }}</p>
+    <a href="/nouveautes" {% if request.url.path == '/nouveautes' %}aria-current="page"{% endif %}><span class="menu-mobile-vignette menu-mobile-vignette-nouveau" aria-hidden="true">{{ icone("nouveau") }}</span>{{ t('new_arrivals') }}{{ icone("chevron", "ico menu-mobile-fleche") }}</a>
+    {% for c in categories %}
+      {% set vignette = c.produits|selectattr("en_ligne")|select("avec_photo")|first %}
+      <a href="/categorie/{{ c.slug }}" {% if slug == c.slug %}aria-current="page"{% endif %}><span class="menu-mobile-vignette" style="--tuile-couleur: {{ c.couleur }}" aria-hidden="true">{% if vignette %}<img src="{{ vignette|image_produit(112) }}" alt="" width="36" height="36" loading="lazy">{% endif %}</span>{{ c.nom }}{{ icone("chevron", "ico menu-mobile-fleche") }}</a>
+    {% endfor %}
+  </nav>
+  <nav class="menu-mobile-section" aria-labelledby="menu-mobile-espace">
+    <p class="menu-mobile-label" id="menu-mobile-espace">{{ t('your_space') }}</p>
+    {% if client %}
+      <a href="/compte">{{ icone("compte") }}<span>{{ t('my_account') }}</span></a>
+      <a href="/compte/notifications">{{ icone("cloche") }}<span>{{ t('notifications') }}</span><span class="pastille" data-compteur-notif {% if not nb_notifications %}hidden{% endif %}>{{ nb_notifications if nb_notifications < 100 else '99+' }}</span></a>
+    {% else %}
+      <a href="/compte/connexion">{{ icone("compte") }}<span>{{ t('sign_in') }}</span></a>
+    {% endif %}
+    <a href="/compte/favoris">{{ icone("coeur") }}<span>{{ t('favorites') }}</span><span class="pastille" data-compteur-favoris {% if not nb_favoris %}hidden{% endif %}>{{ nb_favoris if nb_favoris < 100 else '99+' }}</span></a>
+    <a href="/panier">{{ icone("sac") }}<span>{{ t('cart') }}</span><span class="pastille" data-compteur-panier>{{ nb_panier }}</span><span class="sr-only"> {{ t('items') }}</span></a>
+  </nav>
+  <div class="menu-mobile-section menu-mobile-langue">
+    <p class="menu-mobile-label">{{ t('language') }}</p>
+    <span class="selecteur-langue" role="group" aria-label="{{ t('language') }}"><a href="/langue/fr?retour={{ retour_langue }}" lang="fr" {% if langue|default('fr') == 'fr' %}aria-current="true"{% endif %}>FR</a><a href="/langue/en?retour={{ retour_langue }}" lang="en" {% if langue == 'en' %}aria-current="true"{% endif %}>EN</a></span>
+  </div>
+</div>
+
+{# Notification discrète après un ajout ou une erreur ; le texte est aussi annoncé aux lecteurs d'écran par les zones ci-dessous. #}
+<div class="notification-panier" id="notification-panier" hidden>
+  <span class="notification-icone notification-ok">{{ icone("valide") }}</span><span class="notification-icone notification-erreur">{{ icone("alerte") }}</span>
+  <div class="notification-texte"><p class="notification-titre"></p><p class="notification-detail"></p></div>
+  <button type="button" class="btn btn-secondaire btn-petit" id="notification-voir-panier">{{ t('view_cart') }}</button>
+  <button type="button" class="notification-fermer" id="notification-fermer" aria-label="{{ t('close') }}">{{ icone("fermer") }}</button>
+</div>
+<div class="sr-only" id="annonce-panier" role="status" aria-live="polite"></div>
+<div class="sr-only" id="alerte-panier" role="alert" aria-live="assertive"></div>
+<div class="voile-panier" id="voile-panier" hidden></div>
+<aside class="mini-panier" id="mini-panier" role="dialog" aria-modal="true" aria-labelledby="mini-panier-titre" hidden>
+  <div class="mini-panier-tete">
+    <div><b id="mini-panier-titre">{{ t('your_cart') }}</b><span id="mini-panier-nombre"></span></div>
+    <button type="button" id="fermer-mini-panier" aria-label="{{ t('close_cart') }}">{{ icone("fermer") }}</button>
+  </div>
+  <div class="jauge-livraison" id="mini-panier-jauge" hidden><p></p><span class="jauge" role="progressbar"
+       aria-label="{{ t('free_delivery_note', montant=livraison_offerte_des|fcfa) }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></span></div>
+  <div class="mini-panier-lignes" id="mini-panier-lignes" aria-live="polite"></div>
+  <div id="mini-panier-modeles" hidden>{% for nom in ("plus", "moins", "corbeille") %}<span data-icone="{{ nom }}">{{ icone(nom) }}</span>{% endfor %}</div>
+  <div class="mini-panier-pied" id="mini-panier-pied">
+    <div><span>{{ t('total') }}</span><strong id="mini-panier-total">0 F</strong></div>
+    <p class="note mini-panier-livraison" id="mini-panier-livraison"></p>
+    <a class="btn btn-secondaire" href="/panier">{{ t('view_cart') }}</a>
+    <a class="btn btn-principal" href="/paiement">{{ t('pay') }}</a>
+  </div>
+</aside>
+{% endif %}
+
+<main id="contenu-principal" tabindex="-1">
+  {% block flash %}{% if flash %}<div class="conteneur"><div class="flash {{ flash.genre }}" role="{{ 'alert' if flash.genre == 'erreur' else 'status' }}">
+    {{ icone("alerte" if flash.genre == "erreur" else "valide") }}<p>{{ flash.texte }}</p>
+    <button type="button" class="flash-fermer" aria-label="{{ t('close_message') }}">{{ icone("fermer") }}</button>
+  </div></div>{% endif %}{% endblock %}
+  {% block contenu %}{% endblock %}
+</main>
+
+{% if not admin %}<footer class="pied">
+  <div class="conteneur pied-colonnes">
+    <div class="pied-marque">
+      <b>{{ boutique }}</b>
+      <p>{{ t('footer_about') }}</p>
+      <ul class="pied-paiements" aria-label="{{ t('pay_methods_label') }}">
+        <li><i class="pastille-wave" aria-hidden="true"></i>{{ t('pay_wave') }}</li>
+        <li><i class="pastille-om" aria-hidden="true"></i>{{ t('pay_om') }}</li>
+        <li><i class="pastille-especes" aria-hidden="true"></i>{{ t('pay_cash') }}</li>
+      </ul>
+    </div>
+    <nav aria-labelledby="pied-boutique"><b id="pied-boutique">{{ t('footer_shop') }}</b>{% for c in categories %}<a href="/categorie/{{ c.slug }}">{{ c.nom }}</a>{% endfor %}<a href="/nouveautes">{{ t('new_arrivals') }}</a></nav>
+    <nav aria-labelledby="pied-aide"><b id="pied-aide">{{ t('footer_help') }}</b><a href="/livraison-retours">{{ t('delivery_returns') }}</a><a href="/informations/paiement">{{ t('payment') }}</a><a href="/compte">{{ t('track_order') }}</a><a href="#" data-ouvrir-assistant>{{ t('talk_assistant') }}</a><a href="/a-propos">{{ t('about') }}</a></nav>
+    <nav aria-labelledby="pied-infos"><b id="pied-infos">{{ t('footer_info') }}</b><a href="/mentions-legales">{{ t('legal_notice') }}</a><a href="/conditions-generales-vente">{{ t('terms') }}</a><a href="/politique-confidentialite">{{ t('privacy') }}</a></nav>
+  </div>
+  <div class="conteneur pied-bas">
+    <span>© {{ annee }} {{ boutique }} · {{ t('rights_reserved') }}</span>
+    <span>{{ t('demo_notice') }}</span>
+  </div>
+</footer>
+
+<button class="assistant-bouton" id="assistant-ouvrir" aria-controls="assistant" aria-expanded="false" aria-haspopup="dialog">
+  <span class="assistant-bouton-rond" aria-hidden="true">{{ icone("discussion") }}</span><span class="libelle">{{ t('help') }}</span>
+</button>
+<section class="assistant" id="assistant" role="dialog" aria-modal="true" aria-labelledby="assistant-titre" hidden>
+  <div class="assistant-tete">
+    <span class="assistant-avatar" aria-hidden="true"><svg viewBox="0 0 36 36"><path d="m18 5 7 13-7 13-7-13Z"/></svg></span>
+    <div class="assistant-titre"><b id="assistant-titre">{{ t('assistant_name') }}</b><small><i class="assistant-statut{% if assistant_hors_ligne %} demo{% endif %}" aria-hidden="true"></i>{{ t('assistant_status_demo') if assistant_hors_ligne else t('assistant_status_online') }}</small></div>
+    <button type="button" id="assistant-nouvelle" aria-label="{{ t('new_conversation') }}" title="{{ t('new_conversation') }}" hidden>{{ icone("nouveau") }}</button>
+    <button type="button" id="assistant-fermer" aria-label="{{ t('close_assistant') }}">{{ icone("fermer") }}</button>
+    {# Les trois agents spécialisés : celui qui répond s'allume (classe « actif » posée par assistant.js). #}
+    <div class="assistant-equipe" role="group" aria-label="{{ t('assistant_team') }}">
+      <span class="equipe-libelle" aria-hidden="true">{{ t('assistant_team') }}</span>
+      <span class="equipe-agent" data-equipe-agent="teranga-conseiller">{{ icone("recherche") }}{{ t('js_agent_conseiller') }}</span>
+      <span class="equipe-agent" data-equipe-agent="teranga-commande">{{ icone("sac") }}{{ t('js_agent_commande') }}</span>
+      <span class="equipe-agent" data-equipe-agent="teranga-sav">{{ icone("discussion") }}{{ t('js_agent_sav') }}</span>
+    </div>
+  </div>
+  <div class="assistant-confirmation" id="assistant-confirmation" role="alertdialog" aria-labelledby="assistant-confirmation-texte" hidden>
+    <p id="assistant-confirmation-texte">{{ textes_js.confirm_new }}</p>
+    <div><button type="button" class="btn btn-secondaire btn-petit" id="assistant-annuler">{{ t('cancel') }}</button>
+      <button type="button" class="btn btn-secondaire btn-petit btn-danger" id="assistant-effacer">{{ t('clear_conversation') }}</button></div>
+  </div>
+  {# Le fil n'est pas une zone « live » : chaque fragment de la réponse serait lu au fil de l'écriture.
+     La réponse complète est annoncée une seule fois par la zone #assistant-annonce. #}
+  <div class="fil-messages" id="fil" role="log" aria-live="off" aria-labelledby="assistant-titre">
+    <div class="assistant-accueil">
+      <p class="assistant-accueil-sur">{{ t('assistant_kicker') }}</p>
+      <p class="assistant-accueil-titre">{{ t('assistant_hello') }}</p>
+      <p>{{ t('assistant_intro') }}</p>
+    </div>
+    <div class="suggestions">
+      <button type="button" data-suggestion="{{ t('sugg_gift_prompt') }}"><span class="suggestion-icone">{{ icone("cadeau") }}</span><span><b>{{ t('sugg_gift_label') }}</b><small>{{ t('sugg_gift_sub') }}</small></span></button>
+      <button type="button" data-suggestion="{{ t('sugg_power_prompt') }}"><span class="suggestion-icone">{{ icone("eclair") }}</span><span><b>{{ t('sugg_power_label') }}</b><small>{{ t('sugg_power_sub') }}</small></span></button>
+      <button type="button" data-suggestion="{{ t('sugg_track_prompt') }}"><span class="suggestion-icone">{{ icone("camion") }}</span><span><b>{{ t('sugg_track_label') }}</b><small>{{ t('sugg_track_sub') }}</small></span></button>
+      <button type="button" data-joindre-photo><span class="suggestion-icone">{{ icone("image") }}</span><span><b>{{ t('sugg_photo_label') }}</b><small>{{ t('sugg_photo_sub') }}</small></span></button>
+      {# Présentation des trois agents : affichée sur mobile, où le panneau occupe tout l'écran. #}
+      <ul class="assistant-roles" aria-label="{{ t('assistant_team') }}">
+        <li><span class="suggestion-icone">{{ icone("recherche") }}</span><span><b>{{ t('js_agent_conseiller') }}</b>{{ t('role_conseiller') }}</span></li>
+        <li><span class="suggestion-icone">{{ icone("sac") }}</span><span><b>{{ t('js_agent_commande') }}</b>{{ t('role_commande') }}</span></li>
+        <li><span class="suggestion-icone">{{ icone("discussion") }}</span><span><b>{{ t('js_agent_sav') }}</b>{{ t('role_sav') }}</span></li>
+      </ul>
+      <p class="assistant-garanties">{{ icone("cadenas") }}<span>{{ t('assistant_guarantee') }}</span></p>
+    </div>
+  </div>
+  <div class="sr-only" id="assistant-annonce" role="status" aria-live="polite"></div>
+  <div class="photo-jointe" id="photo-jointe" hidden><img id="photo-apercu" alt="{{ t('attached_photo') }}"><span>{{ t('attached_photo') }}</span><button type="button" id="photo-retirer">{{ t('remove') }}</button></div>
+  <form class="saisie" id="saisie">
+    <div class="saisie-cadre">
+      <input type="file" id="photo" accept="image/jpeg,image/png,image/webp" hidden>
+      <button type="button" class="icone" id="photo-bouton" aria-label="{{ t('attach_photo') }}" title="{{ t('attach_photo') }}">{{ icone("image") }}</button>
+      <textarea id="message" rows="1" maxlength="1500" placeholder="{{ t('message_placeholder') }}" aria-label="{{ t('your_message') }}"></textarea>
+      <button class="envoyer" aria-label="{{ t('send') }}">{{ icone("envoyer") }}</button>
+    </div>
+    <p class="saisie-aide"><span class="saisie-clavier">{{ t('assistant_hint') }}</span>{% if not assistant_hors_ligne %}<span>{{ t('assistant_powered') }}</span>{% endif %}</p>
+  </form>
+</section>
+{# Barre de navigation en bas de l'écran (mobile uniquement). #}
+<nav class="nav-mobile" aria-label="{{ t('quick_nav') }}">
+  <a href="/" {% if request.url.path == '/' %}aria-current="page"{% endif %}>{{ icone("maison") }}<span>{{ t('home') }}</span></a>
+  <button type="button" data-nav-categories aria-controls="menu-mobile">{{ icone("grille") }}<span>{{ t('categories') }}</span></button>
+  <button type="button" data-nav-recherche aria-controls="q">{{ icone("recherche") }}<span>{{ t('search') }}</span></button>
+  <a href="/panier" {% if request.url.path == '/panier' %}aria-current="page"{% endif %}>{{ icone("sac") }}<span>{{ t('cart') }}</span><b class="pastille" data-compteur-panier>{{ nb_panier }}</b></a>
+  <a href="{{ '/compte' if client else '/compte/connexion' }}" {% if request.url.path.startswith('/compte') %}aria-current="page"{% endif %}>{{ icone("compte") }}<span>{{ t('nav_account') }}</span></a>
+</nav>
+<script src="{{ statique('js/assistant.js') }}" defer></script>
+<script src="{{ statique('js/panier.js') }}" defer></script>
+<script src="{{ statique('js/favoris.js') }}" defer></script>
+<script src="{{ statique('js/recherche.js') }}" defer></script>
+{% if client %}
+{# Fenêtres de notification (bas de l'écran) et icônes réutilisées par notifications.js. #}
+<div class="notif-fenetres" data-notif-fenetres aria-live="polite" aria-relevant="additions"></div>
+<template id="notif-icones">{% for nom in icones_notification %}<span data-icone="{{ nom }}">{{ icone(nom) }}</span>{% endfor %}</template>
+<script src="{{ statique('js/notifications.js') }}" defer></script>
+{% endif %}
+{% endif %}
+{% if admin %}<script src="{{ statique('js/admin.js') }}" defer></script>{% endif %}
+<script src="{{ statique('js/site.js') }}" defer></script>
+</body>
+</html>

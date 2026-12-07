@@ -1,0 +1,29 @@
+.env
+*.db
+traces.jsonl
+__pycache__/
+.pytest_cache/
+.venv/
+deploiement.zip
+
+# Réglages personnels de Claude Code
+.claude/settings.local.json
+
+# Photos envoyées depuis le back-office en local
+donnees/
+tests/photos-televersees/
+
+# Photos d'origine (grand format), hors dépôt : le site utilise app/static/img/photos
+/photos/
+
+# Expérience de mémoire : base et journaux locaux
+experience/donnees/
+experience/traces/
+experience/executions/
+experience/campagnes/*/
+experience/archives/*.tar.gz
+!experience/archives/campagne_finale.tar.gz
+!experience/archives/campagnes_ablation.tar.gz
+
+# Noms des ressources Azure, recréé par infra/deployer.ps1
+infra/deploiement.txt

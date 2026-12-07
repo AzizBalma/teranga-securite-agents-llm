@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titre %}Connexion · Back-office | {{ boutique }}{% endblock %}
+{% block flash %}{% endblock %}
+{% block contenu %}
+<div class="admin-connexion-page">
+  <form class="admin-connexion-carte" method="post" action="/admin/connexion">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <a class="admin-marque sombre" href="/">
+      <svg class="admin-marque-symbole" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 27 16 16 29 5 16Z"/><path d="M16 10.5 21 16l-5 5.5-5-5.5Z"/></svg>
+      <span><b>Teranga Market</b><small>Back-office</small></span>
+    </a>
+    <h1>Connexion</h1>
+    <p>Accès réservé à l'équipe de la boutique.</p>
+    {% if flash %}<p class="admin-flash {{ flash.genre }}" role="alert">{{ flash.texte }}</p>{% endif %}
+    <label for="mdp">Mot de passe</label>
+    <input id="mdp" type="password" name="mot_de_passe" required autocomplete="current-password" autofocus>
+    <button class="admin-bouton plein">Se connecter</button>
+    <a class="admin-lien" href="/">← Retour à la boutique</a>
+  </form>
+</div>
+{% endblock %}

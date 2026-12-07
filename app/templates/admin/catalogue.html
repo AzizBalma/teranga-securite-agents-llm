@@ -1,0 +1,79 @@
+{% extends "admin/_cadre.html" %}
+{% from "admin/_icones.html" import icone_admin %}
+{% block titre_admin %}Catalogue{% endblock %}
+{% block titre_page %}Catalogue{% endblock %}
+{% block sous_titre %}<p>{{ produits|length }} {{ produits|length|accord('produit affiché', 'produits affichés') }} sur {{ total }}.
+  Photos : JPG, PNG ou WebP, 8 Mo au plus, recadrées et optimisées automatiquement.</p>{% endblock %}
+{% block actions %}<a class="admin-bouton" href="#nouveau-produit">Nouveau produit</a>{% endblock %}
+{% block corps %}
+<form class="admin-outils" method="get" action="/admin/catalogue" role="search">
+  <label class="sr-only" for="recherche-catalogue">Rechercher un produit</label>
+  <input id="recherche-catalogue" type="search" name="q" value="{{ q }}" placeholder="Rechercher par nom ou référence">
+  <label class="sr-only" for="categorie-catalogue">Catégorie</label>
+  <select id="categorie-catalogue" name="categorie">
+    <option value="">Toutes les catégories</option>
+    {% for c in categories %}<option value="{{ c.slug }}" {% if c.slug == categorie_active %}selected{% endif %}>{{ c.nom }}</option>{% endfor %}
+  </select>
+  <input type="hidden" name="filtre" value="{{ filtre }}">
+  <button class="admin-bouton secondaire">Filtrer</button>
+</form>
+<nav class="admin-filtres" aria-label="Filtrer le catalogue">
+  <a href="/admin/catalogue" {% if not filtre %}aria-current="true"{% endif %}>Tous</a>
+  <a href="/admin/catalogue?filtre=stock_faible" {% if filtre == "stock_faible" %}aria-current="true"{% endif %}>Stock faible (moins de {{ seuil_stock }}){% if a_traiter.stock %} <b>{{ a_traiter.stock }}</b>{% endif %}</a>
+  <a href="/admin/catalogue?filtre=sans_photo" {% if filtre == "sans_photo" %}aria-current="true"{% endif %}>Sans photo{% if sans_photo %} <b>{{ sans_photo }}</b>{% endif %}</a>
+  <a href="/admin/catalogue?filtre=hors_ligne" {% if filtre == "hors_ligne" %}aria-current="true"{% endif %}>Hors ligne</a>
+</nav>
+
+<section class="admin-carte admin-carte-flush" aria-label="Produits">
+  {% if produits %}
+  <div class="admin-produits-tete" aria-hidden="true"><span>Produit</span><span>Prix (F)</span><span>Stock</span><span>En ligne</span><span></span></div>
+  {% for p in produits %}
+  <form class="admin-produit{% if not p.en_ligne %} hors-ligne{% endif %}" method="post" action="/admin/produit/{{ p.id }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="admin-produit-identite">
+      <img src="{{ p|image_produit(240) }}" alt="" width="56" height="56" loading="lazy">
+      <div class="admin-produit-infos"><b>{{ p.nom }}</b><small>{{ p.categorie.nom }} · {{ p.slug }}{% if p is not avec_photo %} <span class="admin-etiquette-photo">Sans photo</span>{% endif %}</small>
+      {# Photo : toujours visible. Le fichier choisi part aussitôt (admin.js) ; sans JavaScript, « Envoyer » fait l'envoi.
+         Même formulaire, autre destination : seul le fichier est lu par /admin/produit/<id>/photo. #}
+      <div class="admin-photo-actions">
+        <label class="admin-bouton petit secondaire admin-choisir-photo">{{ icone_admin("photo") }}{{ "Changer la photo" if p is avec_photo else "Ajouter une photo" }}
+          <span class="sr-only"> de {{ p.nom }}</span>
+          <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" class="sr-only" data-envoi-photo></label>
+        <button class="admin-bouton petit secondaire" formaction="/admin/produit/{{ p.id }}/photo" formnovalidate data-bouton-photo>Envoyer</button>
+        {% if p is avec_photo %}
+        <button class="admin-bouton petit danger" formaction="/admin/produit/{{ p.id }}/photo/supprimer" formnovalidate
+                data-confirmer="Supprimer la photo de « {{ p.nom }} » ?">{{ icone_admin("corbeille") }}Supprimer<span class="sr-only"> la photo de {{ p.nom }}</span></button>
+        {% endif %}
+      </div>
+      <details class="admin-produit-description">
+        <summary>{{ icone_admin("texte") }}Description</summary>
+        <label class="sr-only" for="description-{{ p.id }}">Description de {{ p.nom }}</label>
+        <textarea id="description-{{ p.id }}" name="description" rows="3" required>{{ p.description }}</textarea>
+      </details>
+      </div>
+    </div>
+    <label class="admin-champ-ligne" data-libelle="Prix (F)"><span class="sr-only">Prix de {{ p.nom }}</span><input type="number" name="prix" min="0" step="50" value="{{ p.prix }}" required></label>
+    <label class="admin-champ-ligne{% if p.stock < seuil_stock %} alerte{% endif %}" data-libelle="Stock"><span class="sr-only">Stock de {{ p.nom }}</span><input type="number" name="stock" min="0" value="{{ p.stock }}" required></label>
+    <label class="admin-interrupteur"><input type="checkbox" name="en_ligne" value="true" {% if p.en_ligne %}checked{% endif %}><span class="sr-only">{{ p.nom }} en ligne</span><i aria-hidden="true"></i></label>
+    <button class="admin-bouton petit secondaire">Enregistrer</button>
+  </form>
+  {% endfor %}
+  {% else %}<p class="admin-vide">Aucun produit ne correspond à ces critères.</p>{% endif %}
+</section>
+
+<section class="admin-carte" id="nouveau-produit" aria-labelledby="titre-nouveau-produit">
+  <div class="admin-carte-tete"><h2 id="titre-nouveau-produit">Nouveau produit</h2>
+    <span class="admin-discret">Il est mis en ligne immédiatement. Sa photo est recadrée et optimisée automatiquement.</span></div>
+  <form class="admin-formulaire" method="post" action="/admin/produit" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Nom<input name="nom" required></label>
+    <label>Référence (slug)<input name="slug" required pattern="[a-z0-9-]+" title="Lettres minuscules, chiffres et tirets"></label>
+    <label>Catégorie<select name="categorie_id" required>{% for c in categories %}<option value="{{ c.id }}">{{ c.nom }}</option>{% endfor %}</select></label>
+    <label>Prix (F)<input type="number" name="prix" min="0" step="50" required></label>
+    <label>Stock<input type="number" name="stock" min="0" required></label>
+    <label class="pleine-largeur">Description<textarea name="description" rows="3" required></textarea></label>
+    <label class="pleine-largeur">Photo (facultative)<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG ou WebP, 8 Mo au plus. Sans photo, une vignette aux couleurs de la catégorie s'affiche.</small></label>
+    <div class="pleine-largeur"><button class="admin-bouton">Créer le produit</button></div>
+  </form>
+</section>
+{% endblock %}

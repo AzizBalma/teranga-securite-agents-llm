@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "_icones.html" import icone %}
+{% block titre %}{{ t('about') }} | {{ boutique }}{% endblock %}
+{% block contenu %}
+{# Chiffres et photos tirés du catalogue en base ; délais et retours repris des politiques de la boutique. #}
+{% set produits_en_ligne = [] %}{% for c in categories %}{% for p in c.produits if p.en_ligne %}{% set _ = produits_en_ligne.append(p) %}{% endfor %}{% endfor %}
+{% set photos_apropos = (produits_en_ligne|select("avec_photo")|list)[:4] %}
+<div class="conteneur page-apropos">
+  <nav class="fil-ariane" aria-label="{{ t('breadcrumb') }}"><a href="/">{{ t('home') }}</a><span aria-hidden="true">/</span><span aria-current="page">{{ t('about') }}</span></nav>
+  <section class="apropos-tete">
+    <div>
+      <p class="sur-titre">{{ t('home_kicker') }}</p>
+      <h1>{{ t('about_title') }}</h1>
+      <p class="intro-editoriale">{{ t('about_intro') }}</p>
+    </div>
+    {% if photos_apropos %}
+    <div class="apropos-photos apropos-photos-{{ photos_apropos|length }}" aria-hidden="true">
+      {% for p in photos_apropos %}<img src="{{ p|image_produit(480) }}" alt="" width="240" height="240" loading="lazy">{% endfor %}
+    </div>
+    {% endif %}
+  </section>
+
+  <ul class="apropos-chiffres">
+    <li><strong>{{ produits_en_ligne|length }}</strong><span>{{ t('products_online') }}</span></li>
+    <li><strong>{{ categories|length }}</strong><span>{{ t('about_stat_universes') }}</span></li>
+    <li><strong>24–48 h</strong><span>{{ t('about_stat_delivery') }}</span></li>
+    <li><strong>7 j</strong><span>{{ t('about_stat_returns') }}</span></li>
+  </ul>
+
+  <div class="apropos-blocs">
+    <section class="carte-info">
+      <h2>{{ icone("sac") }}{{ t('about_h1') }}</h2>
+      <p>{{ t('about_p1') }}</p>
+      <p>{{ t('about_p2') }}</p>
+    </section>
+    <section class="carte-info">
+      <h2>{{ icone("camion") }}{{ t('about_h2') }}</h2>
+      <p>{{ t('about_p3') }}</p>
+    </section>
+  </div>
+
+  <section class="section" aria-labelledby="titre-engagements">
+    <div class="section-tete"><h2 id="titre-engagements">{{ t('our_commitments') }}</h2></div>
+    <ul class="engagements">
+      <li>{{ icone("etoile") }}<b>{{ t('commit_artisans') }}</b><span>{{ t('commit_artisans_text') }}</span></li>
+      <li>{{ icone("carte") }}<b>{{ t('commit_payment') }}</b><span>{{ t('commit_payment_text') }}</span></li>
+      <li>{{ icone("retour") }}<b>{{ t('commit_returns') }}</b><span>{{ t('commit_returns_text') }}</span></li>
+    </ul>
+  </section>
+  {% include "_aide_assistant.html" %}
+</div>
+{% endblock %}

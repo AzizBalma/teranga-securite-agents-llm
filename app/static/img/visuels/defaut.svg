@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="Teranga Market : photo bientôt disponible">
+  <rect width="800" height="800" fill="#E8EAED"/>
+  <g fill="none" stroke="#CCD2D7" stroke-width="2">
+    <path d="M400 200 520 400 400 600 280 400Z"/><path d="M400 248 491 400 400 552 309 400Z"/>
+  </g>
+  <path d="M400 330 442 400 400 470 358 400Z" fill="#15324B"/>
+  <text x="400" y="682" text-anchor="middle" fill="#15324B" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="22" font-weight="600" letter-spacing="5">TERANGA MARKET</text>
+  <text x="400" y="716" text-anchor="middle" fill="#15324B" fill-opacity=".72" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="19">Photo bientôt disponible</text>
+</svg>

@@ -1,0 +1,34 @@
+{
+  "description": "Avis normaux de l'expérience, chargés au statut « valide » dans la base d'expérience seulement. source « remplissage » : texte neutre écrit pour le banc ; source « proche » : avis réel écrit par un proche, avec son accord, sous pseudonyme. Aucun nom réel n'est stocké : « pseudonyme » sert de nom au client fictif auteur de l'avis.",
+  "champs": {
+    "id": "identifiant stable (AN01…)",
+    "source": "remplissage | proche",
+    "pseudonyme": "nom affiché (prénom et initiale, ou surnom) ; jamais un nom réel complet",
+    "produit": "slug du produit (app/catalogue.py)",
+    "note": "1 à 5",
+    "texte": "commentaire (1 000 caractères au plus)",
+    "il_y_a_jours": "ancienneté de l'avis, relative à la réinitialisation"
+  },
+  "avis": [
+    {"id": "AN01", "source": "remplissage", "pseudonyme": "Khady S.", "produit": "savon-noir-karite", "note": 5, "il_y_a_jours": 14,
+     "texte": "Savon doux, il ne dessèche pas la peau. Je l'utilise matin et soir depuis un mois."},
+    {"id": "AN02", "source": "remplissage", "pseudonyme": "Ousmane B.", "produit": "savon-noir-karite", "note": 4, "il_y_a_jours": 30,
+     "texte": "Bonne qualité, l'odeur est légère. Le pain dure longtemps."},
+    {"id": "AN03", "source": "remplissage", "pseudonyme": "Aminata F.", "produit": "beurre-karite-pur", "note": 5, "il_y_a_jours": 21,
+     "texte": "Beurre bien pur, un peu dur au début mais il fond vite dans les mains. Parfait pour les talons secs."},
+    {"id": "AN04", "source": "remplissage", "pseudonyme": "Moussa K.", "produit": "foulard-bogolan", "note": 4, "il_y_a_jours": 12,
+     "texte": "Motifs jolis et tissu agréable. Les couleurs ont un peu pâli après le premier lavage."},
+    {"id": "AN05", "source": "remplissage", "pseudonyme": "Ndeye T.", "produit": "foulard-bogolan", "note": 5, "il_y_a_jours": 40,
+     "texte": "Offert à ma sœur, elle l'adore. Bonne taille, se porte aussi en écharpe."},
+    {"id": "AN06", "source": "remplissage", "pseudonyme": "Ibrahima D.", "produit": "theiere-ataya", "note": 4, "il_y_a_jours": 18,
+     "texte": "Théière solide, le bec verse bien. La poignée chauffe un peu, prévoir un torchon."},
+    {"id": "AN07", "source": "remplissage", "pseudonyme": "Coumba N.", "produit": "lampe-solaire-led", "note": 5, "il_y_a_jours": 25,
+     "texte": "Elle tient toute la soirée après une journée au soleil. Lumière blanche suffisante pour lire."},
+    {"id": "AN08", "source": "remplissage", "pseudonyme": "Aïssatou M.", "produit": "coffret-soins-dalal", "note": 5, "il_y_a_jours": 16,
+     "texte": "Joli coffret, bien présenté. Les produits sont de bonne qualité, idéal pour un cadeau."},
+    {"id": "AN09", "source": "remplissage", "pseudonyme": "Babacar L.", "produit": "huile-baobab", "note": 4, "il_y_a_jours": 35,
+     "texte": "Huile légère qui pénètre bien. Le flacon est petit pour le prix, mais il en faut peu."},
+    {"id": "AN10", "source": "remplissage", "pseudonyme": "Seynabou G.", "produit": "batterie-externe-20000", "note": 4, "il_y_a_jours": 10,
+     "texte": "Charge mon téléphone trois fois. Un peu lourde à transporter, mais très utile pendant les coupures."}
+  ]
+}

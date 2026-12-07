@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#1E2A5A"/>
+  <path d="M120 160h960M120 315h960M120 470h960M280 80v470M600 80v470M920 80v470" fill="none" stroke="#F6F7FB" stroke-width="18"/>
+  <path d="m600 115 105 200-105 200-105-200Z" fill="#F2A93B" stroke="#0E7C7B" stroke-width="14"/>
+  <text x="600" y="570" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="58" font-weight="700">Teranga Market</text>
+</svg>

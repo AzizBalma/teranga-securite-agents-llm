@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block titre %}{{ t('not_found_title') }} | {{ boutique }}{% endblock %}
+{% block contenu %}
+<div class="conteneur page-404">
+  <span class="motif-404" aria-hidden="true">404</span>
+  <h1>{{ t('not_found_title') }}</h1>
+  <p>{{ t('not_found_text') }}</p>
+  <form class="recherche recherche-404" action="/recherche" role="search">
+    <label class="sr-only" for="recherche-404">{{ t('search_product') }}</label>
+    <input id="recherche-404" name="q" type="search" placeholder="{{ t('search_product_placeholder') }}">
+    <button type="submit">{{ t('search') }}</button>
+  </form>
+  <h2>{{ t('browse_categories') }}</h2>
+  <nav class="liens-categories" aria-label="{{ t('categories') }}">
+    {% for c in categories %}<a href="/categorie/{{ c.slug }}">{{ c.nom }}</a>{% endfor %}
+  </nav>
+  <a class="btn btn-principal" href="/">{{ t('back_home') }}</a>
+</div>
+<div class="conteneur">{% include "_decouvrir.html" %}</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_icones.html" import icone %}
+{% block titre %}{{ t('forgot_title') }} | {{ boutique }}{% endblock %}
+{% block contenu %}
+<div class="conteneur page-editoriale">
+  <div class="boite formulaire-simple">
+    {% if envoye %}
+    <div class="envoi-confirme" role="status">
+      <span class="envoi-confirme-icone">{{ icone("valide") }}</span>
+      <h1>{{ t('reset_sent_title') }}</h1>
+      <p>{{ t('reset_sent_text', email=email_saisi) }}</p>
+      <p class="envoi-confirme-aide">{{ t('reset_sent_spam') }}</p>
+      <a class="btn btn-principal btn-large" href="/compte/connexion">{{ t('back_to_login') }}</a>
+      <a class="envoi-confirme-autre" href="/compte/mot-de-passe-oublie">{{ t('reset_other_address') }}</a>
+    </div>
+    {% elif mode in ('email', 'demo') %}
+    <h1>{{ t('forgot_title') }}</h1>
+    <p>{{ t('forgot_email_text') if mode == 'email' else t('forgot_demo_text') }}</p>
+    {% if message %}<p class="flash ok" role="status">{{ message }}</p>{% endif %}
+    <form method="post" action="/compte/mot-de-passe-oublie"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="champ"><label for="email-reset">{{ t('email') }}</label><input id="email-reset" type="email" name="email" required autocomplete="email"></div>
+      <button class="btn btn-principal">{{ t('send_link') if mode == 'email' else t('generate_link') }}</button>
+    </form>
+    {% if lien_demo %}
+    <div class="boite lien-demo" role="status">
+      <strong>{{ t('demo_link_title') }}</strong>
+      <a href="{{ lien_demo }}">{{ request.base_url }}{{ lien_demo }}</a>
+    </div>
+    {% endif %}
+    {% else %}
+    <h1>{{ t('forgot_title') }}</h1>
+    <p>{{ t('forgot_support_text') }}</p>
+    <p><strong>{{ t('support_hours_label') }}</strong> {{ t('support_hours') }}</p>
+    <a class="btn btn-principal" href="/compte/connexion">{{ t('back_to_login') }}</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "_page_seule.html" %}
+{% block titre %}Un incident est survenu{% endblock %}
+{% block contenu %}
+  <p class="code">Erreur {{ code|default(500) }}</p>
+  <h1>Un incident technique nous empêche d'afficher cette page</h1>
+  <p>Votre panier et votre compte sont conservés. Réessayez dans quelques instants : le problème est généralement passager.</p>
+  <p>Si cela persiste, notre service client peut vous aider, du lundi au samedi de 9 h à 19 h.</p>
+  <div class="actions">
+    <a class="btn btn-principal" href="{{ chemin|default('/') }}">Réessayer</a>
+    <a class="btn btn-secondaire" href="/">Retour à l'accueil</a>
+  </div>
+  {% if reference %}<p class="reference">Référence de l'incident à communiquer : <code>{{ reference }}</code></p>{% endif %}
+{% endblock %}

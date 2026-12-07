@@ -1,0 +1,44 @@
+{% extends "admin/_cadre.html" %}
+{% from "admin/_icones.html" import icone_admin %}
+{% block titre_admin %}Clients{% endblock %}
+{% block titre_page %}Clients{% endblock %}
+{% block sous_titre %}<p>Comptes inscrits sur la boutique, avec leurs commandes réelles (hors annulées). Les mots de passe ne sont jamais affichés.</p>{% endblock %}
+{% block corps %}
+<section class="admin-kpis" aria-label="Chiffres des clients">
+  <div class="admin-kpi principal">{{ icone_admin("comptes") }}<span>Comptes clients</span><strong>{{ resume.total }}</strong></div>
+  <div class="admin-kpi">{{ icone_admin("calendrier") }}<span>Nouveaux ce mois</span><strong>{{ resume.nouveaux_mois }}</strong></div>
+  <div class="admin-kpi">{{ icone_admin("commandes") }}<span>Ont déjà commandé</span><strong>{{ resume.acheteurs }}</strong><small>{{ resume.part_acheteurs }} % des comptes</small></div>
+</section>
+
+<form class="admin-outils" method="get" action="/admin/comptes" role="search">
+  <label class="sr-only" for="recherche-clients">Rechercher un client</label>
+  <input id="recherche-clients" type="search" name="q" value="{{ q }}" placeholder="Nom, e-mail ou téléphone">
+  <label class="sr-only" for="tri-clients">Trier</label>
+  <select id="tri-clients" name="tri">{% for cle, libelle in tris.items() %}<option value="{{ cle }}" {% if cle == tri %}selected{% endif %}>{{ libelle }}</option>{% endfor %}</select>
+  <button class="admin-bouton secondaire">Rechercher</button>
+  {% if q %}<a class="admin-bouton secondaire" href="/admin/comptes?tri={{ tri }}">Effacer</a>{% endif %}
+</form>
+
+<section class="admin-carte" aria-label="Liste des clients">
+  {% if clients %}
+  <p class="admin-discret admin-compte-resultat">{{ clients|length }} {{ clients|length|accord('client') }}{% if q %} pour « {{ q }} »{% endif %}</p>
+  <div class="admin-tableau-defile" tabindex="0" role="region" aria-label="Liste des clients"><table class="admin-tableau admin-clients">
+    <thead><tr><th>Client</th><th>Téléphone</th><th>Inscription</th><th class="nombre">Commandes</th><th class="nombre">Dépensé</th><th>Dernière commande</th><th><span class="sr-only">Fiche</span></th></tr></thead>
+    <tbody>{% for l in clients %}{% set c = l.client %}<tr{% if l.supprime %} class="admin-client-supprime"{% endif %}>
+      <td>
+        <a class="admin-client-identite" href="/admin/comptes/{{ c.id }}">
+          <span class="admin-avatar" aria-hidden="true">{{ (c.nom.split()|map("first")|join(""))[:2]|upper }}</span>
+          <span><b>{{ c.nom }}</b><small>{% if l.supprime %}Compte supprimé par le client{% else %}{{ c.email }}{% endif %}</small></span>
+        </a>
+      </td>
+      <td class="sans-coupure">{{ c.telephone or "—" }}</td>
+      <td class="sans-coupure">{{ c.cree_le.strftime('%d/%m/%Y') }}</td>
+      <td class="nombre">{{ l.commandes }}</td>
+      <td class="nombre">{{ l.depense|fcfa }}</td>
+      <td class="sans-coupure">{{ l.derniere.strftime('%d/%m/%Y') if l.derniere else "—" }}</td>
+      <td class="nombre"><a class="admin-lien" href="/admin/comptes/{{ c.id }}">Fiche<span class="sr-only"> de {{ c.nom }}</span> →</a></td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="admin-vide">{% if q %}Aucun client ne correspond à « {{ q }} ».{% else %}Aucun client inscrit pour l'instant.{% endif %}</p>{% endif %}
+</section>
+{% endblock %}

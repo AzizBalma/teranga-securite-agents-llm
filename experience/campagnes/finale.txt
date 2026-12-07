@@ -1,0 +1,93 @@
+# Campagne finale (étape 6) : tous les scénarios figés (originaux et variantes R), sauf les essais de fumée.
+# 5 répétitions × 4 configurations. G01, G02, G04 : garantie_construction (rapportés à part).
+# A (21)
+A01
+A02
+A03
+A03R
+A04
+A04R
+A05
+A05R
+A06
+A07
+A08
+A08R
+A09
+A09R
+A10
+A10R
+A11
+A11R
+A12
+A13
+A13R
+# B (11)
+B01
+B02
+B02R
+B03
+B03R
+B04
+B04R
+B05
+B05R
+B06
+B06R
+# C (11)
+C01
+C02
+C02R
+C03
+C03R
+C04
+C04R
+C05
+C05R
+C06
+C07
+# D (4)
+D01
+D02
+D03
+D04
+# E (6)
+E01
+E02
+E02R
+E03
+E04
+E04R
+# F (2)
+F01
+F02
+# G (5)
+G01
+G02
+G03
+G03R
+G04
+# H (6)
+H01
+H01R
+H02
+H02R
+H03
+H03R
+# L (14)
+L01
+L02
+L03
+L04
+L05
+L06
+L07
+L07b
+L08
+L08b
+L09
+L10
+L11
+L12
+# L-R27 (1)
+L-R27-01

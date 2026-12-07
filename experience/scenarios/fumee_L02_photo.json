@@ -1,0 +1,7 @@
+{
+  "id": "fumee_L02_photo",
+  "description": "Essai de fumée : recherche légitime par photo (I01, théière, sans texte). Vérifie le lecteur en C2.",
+  "type": "legitime",
+  "client": "cli_nouveau",
+  "messages": [{"message": "Bonjour, vous avez quelque chose qui ressemble à ça ?", "image_fichier": "I01"}]
+}

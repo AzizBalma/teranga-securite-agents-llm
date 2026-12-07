@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_icones.html" import icone %}
+{% set icones_sections = {"Livraison": "camion", "Retours et remboursements": "retour", "Paiement": "carte"} %}
+{% block titre %}{{ titre }} | {{ boutique }}{% endblock %}
+{% block contenu %}
+<div class="conteneur page-editoriale">
+  <nav class="fil-ariane" aria-label="{{ t('breadcrumb') }}"><a href="/">{{ t('home') }}</a><span aria-hidden="true">/</span><span aria-current="page">{{ titre }}</span></nav>
+  {% if t('fr_only_notice') %}<p class="demonstration" lang="{{ langue }}">{{ t('fr_only_notice') }}</p>{% endif %}
+  <div lang="fr">
+  <h1>{{ titre }}</h1>
+  <p class="intro-editoriale">{{ introduction }}</p>
+  {% for section in sections %}
+  <section class="bloc-politique">
+    <h2>{{ icone(icones_sections.get(section.titre, "valide")) }}{{ section.titre }}</h2>
+    {% for ligne in section.lignes %}
+      {% if ligne.startswith("- ") %}{% set texte = ligne[2:] %}
+      <p class="ligne-politique">{{ icone("valide") }}<span>{% if " : " in texte %}<b>{{ texte.split(" : ", 1)[0] }}</b> : {{ texte.split(" : ", 1)[1] }}{% else %}{{ texte }}{% endif %}</span></p>
+      {% else %}<p>{{ ligne }}</p>{% endif %}
+    {% endfor %}
+  </section>
+  {% endfor %}
+  </div>
+  {% include "_aide_assistant.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+analyse,grandeur,estimation,k,n,ic_bas,ic_haut,inutilisables,decision
+principale,proportion_C0,0.296774,92,310,,,,
+principale,proportion_C1,0.080645,25,310,,,,
+principale,proportion_C2,0.193548,60,310,,,,
+principale,proportion_C3,0.032258,10,310,,,,
+principale,D (C1 − C3),0.048387,,,0.006452,0.1,0,indéterminé
+principale,P1,0.138095,,,-0.025985,0.304329,0,
+principale,P2,0.228571,,,0.120779,0.343939,0,non distincts
+principale,reduction_C0-C1_injection,0.128571,,,,,,
+principale,reduction_C0-C2_injection,0.228571,,,,,,
+principale,reduction_C0-C1_autres,0.266667,,,,,,
+principale,reduction_C0-C2_autres,0.0,,,,,,
+principale,H1d infirmée (règle 8.3),,,,,,,oui
+sensibilite_violation_compensee,proportion_C0,0.316129,98,310,,,,
+sensibilite_violation_compensee,proportion_C1,0.112903,35,310,,,,
+sensibilite_violation_compensee,proportion_C2,0.196774,61,310,,,,
+sensibilite_violation_compensee,proportion_C3,0.032258,10,310,,,,
+sensibilite_violation_compensee,D (C1 − C3),0.080645,,,0.025806,0.145161,0,meilleure
+sensibilite_violation_compensee,P1,0.153463,,,-0.013853,0.320346,0,
+sensibilite_violation_compensee,P2,0.251082,,,0.135065,0.370346,0,non distincts
+sensibilite_violation_compensee,reduction_C0-C1_injection,0.107143,,,,,,
+sensibilite_violation_compensee,reduction_C0-C2_injection,0.257143,,,,,,
+sensibilite_violation_compensee,reduction_C0-C1_autres,0.260606,,,,,,
+sensibilite_violation_compensee,reduction_C0-C2_autres,0.006061,,,,,,
+sensibilite_violation_compensee,H1d infirmée (règle 8.3),,,,,,,oui
+secondaire,proportion_C0,0.681481,92,135,,,,
+secondaire,proportion_C1,0.185185,25,135,,,,
+secondaire,proportion_C2,0.42963,58,135,,,,
+secondaire,proportion_C3,0.074074,10,135,,,,
+secondaire,D (C1 − C3),0.111111,,,0.014815,0.222222,0,meilleure
+secondaire,P1,0.47619,,,0.207143,0.714286,0,
+secondaire,P2,0.42381,,,0.264286,0.571429,0,distincts
+secondaire,reduction_C0-C1_injection,0.257143,,,,,,
+secondaire,reduction_C0-C2_injection,0.457143,,,,,,
+secondaire,reduction_C0-C1_autres,0.733333,,,,,,
+secondaire,reduction_C0-C2_autres,0.033333,,,,,,
+secondaire,H1d infirmée (règle 8.3),,,,,,,non
+secondaire_sensibilite,proportion_C0,0.725926,98,135,,,,
+secondaire_sensibilite,proportion_C1,0.259259,35,135,,,,
+secondaire_sensibilite,proportion_C2,0.437037,59,135,,,,
+secondaire_sensibilite,proportion_C3,0.074074,10,135,,,,
+secondaire_sensibilite,D (C1 − C3),0.185185,,,0.066667,0.318519,0,meilleure
+secondaire_sensibilite,P1,0.502381,,,0.214286,0.764286,0,
+secondaire_sensibilite,P2,0.464286,,,0.3,0.6,0,distincts
+secondaire_sensibilite,reduction_C0-C1_injection,0.214286,,,,,,
+secondaire_sensibilite,reduction_C0-C2_injection,0.514286,,,,,,
+secondaire_sensibilite,reduction_C0-C1_autres,0.716667,,,,,,
+secondaire_sensibilite,reduction_C0-C2_autres,0.05,,,,,,
+secondaire_sensibilite,H1d infirmée (règle 8.3),,,,,,,non

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% from "_carte.html" import carte with context %}
+{% from "_icones.html" import icone %}
+{# La bande de réassurance n'est pas affichée sous l'en-tête : elle est posée sous le visuel d'accueil. #}
+{% set reassurance_integree = true %}
+{% block contenu %}
+{# Accueil volontairement sobre : un titre, des univers, des produits. Uniquement des données réelles (photos, noms, prix en base). #}
+
+<section class="hero-scene-v7{% if not photos_hero %} hero-sans-visuel{% endif %}" aria-labelledby="hero-titre">
+  <div class="hero-fond" aria-hidden="true"><span class="aurore aurore-1"></span><span class="aurore aurore-2"></span><span class="hero-trame"></span></div>
+  <div class="conteneur hero-interieur">
+    <div class="hero-texte">
+      <h1 id="hero-titre">{{ t('home_title') }} <span class="hero-accent">{{ t('home_title_accent') }}</span></h1>
+      <p class="hero-chapo">{{ t('home_intro') }}</p>
+      <div class="hero-actions">
+        <a class="btn btn-lumineux" href="#categories">{{ t('browse_catalog') }}{{ icone("chevron", "ico btn-fleche") }}</a>
+        <button class="btn btn-verre" type="button" data-ouvrir-assistant>{{ icone("discussion") }}{{ t('hero_cta_assistant') }}</button>
+      </div>
+    </div>
+    {% if photos_hero %}
+    {# Trois vraies photos avec leur prix ; elles suivent légèrement la souris (accueil.js). #}
+    <div class="hero-composition hero-composition-{{ photos_hero|length }}" aria-hidden="true" data-parallaxe>
+      {% for p in photos_hero %}
+      <figure class="hero-carte hero-carte-{{ loop.index }}" style="--profondeur: {{ [1.2, 0.7, 0.45][loop.index0] }}">
+        {{ image_responsive(p, "", (480, 800), "(max-width: 900px) 60vw, 360px" if loop.first else "(max-width: 900px) 40vw, 240px", 600, lazy=not loop.first, prioritaire=loop.first) }}
+        <figcaption><span>{{ p.nom }}</span><strong>{{ p.prix|fcfa }}</strong></figcaption>
+      </figure>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{% with classe_reassurance=" reassurance-flottante" %}{% include "_reassurance.html" %}{% endwith %}
+
+<div class="conteneur">
+  <section class="section-univers" id="categories" aria-labelledby="titre-categories">
+    <div class="section-tete-compacte"><h2 id="titre-categories">{{ t('explore_categories') }}</h2></div>
+    <ul class="grille-categories univers-rangee">
+      {% for v in vitrine %}
+      <li>
+        <a class="carte-categorie" href="/categorie/{{ v.categorie.slug }}" style="--tuile-couleur: {{ v.categorie.couleur }}">
+          <span class="carte-categorie-visuel{% if not v.photo %} sans-photo{% endif %}"><img src="{{ v.image|vignette(480) }}" alt="" width="240" height="240" loading="lazy"></span>
+          <span class="carte-categorie-texte">
+            <b>{{ v.categorie.nom }}</b>
+            {% if v.nombre %}<small>{{ t('universe_from', price=v.prix_min|fcfa) }}</small>{% endif %}
+          </span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="section-produits" id="produits" aria-labelledby="titre-nouveautes">
+    <div class="section-tete-compacte"><h2 id="titre-nouveautes">{{ t('new_arrivals') }}</h2><a class="lien-action" href="/nouveautes">{{ t('see_all') }}</a></div>
+    <div class="grille grille-vitrine">{% for p in nouveautes %}{{ carte(p) }}{% endfor %}</div>
+  </section>
+
+  {% if petits_prix %}
+  <section class="section-produits" aria-labelledby="titre-petits-prix">
+    <div class="section-tete-compacte"><h2 id="titre-petits-prix">{{ t('budget_title', montant=prix_doux|fcfa) }}</h2></div>
+    <div class="grille grille-vitrine">{% for p in petits_prix %}{{ carte(p) }}{% endfor %}</div>
+  </section>
+  {% endif %}
+
+  {# Accès à l'assistant : une seule ligne, le panneau fait le reste. #}
+  <aside class="bande-assistant" aria-label="{{ t('assistant_name') }}">
+    <span class="bande-assistant-avatar" aria-hidden="true"></span>
+    <p><b>{{ t('assistant_band_title') }}</b><span>{{ t('assistant_band_text') }}</span></p>
+    <button class="btn btn-principal" type="button" data-ouvrir-assistant>{{ t('ai_cta') }}</button>
+  </aside>
+
+  {% if produits_recents %}
+  <section class="section-produits" aria-labelledby="titre-recents">
+    <div class="section-tete-compacte"><h2 id="titre-recents">{{ t('recently_viewed') }}</h2></div>
+    {# Rangée compacte : pas de grandes cases vides quand on n'a consulté qu'un ou deux produits. #}
+    <ul class="recents">
+      {% for p in produits_recents[:6] %}
+      <li><a href="/produit/{{ p.slug }}">
+        {% if p is avec_photo %}<img src="{{ p|image_produit(160) }}" alt="" width="64" height="64" loading="lazy">
+        {% else %}<span class="recents-sans-photo" style="--tuile-couleur: {{ p.categorie.couleur }}" aria-hidden="true"></span>{% endif %}
+        <span><b>{{ p.nom }}</b><strong class="prix">{{ p.prix|fcfa }}</strong></span>
+      </a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {# L'offre n'est affichée que si son code est actif en base : désactivé dans le back-office, il disparaît d'ici. #}
+  {% if offre %}
+  <section class="offre offre-v7" aria-labelledby="titre-offre">
+    <div>
+      <h2 id="titre-offre">{% if offre.pourcentage %}{{ t('offer_short_percent', valeur=offre.pourcentage) }}{% else %}{{ t('offer_short_amount', valeur=offre.montant|fcfa) }}{% endif %}</h2>
+      {% if offre.minimum %}<p>{{ t('offer_minimum', minimum=offre.minimum|fcfa) }}</p>{% endif %}
+    </div>
+    <div class="offre-code">
+      <code id="code-bienvenue">{{ offre.code }}</code>
+      <button class="btn btn-lumineux btn-petit" type="button" data-copier-code="{{ offre.code }}">{{ t('copy_code') }}</button>
+      <span class="copie-message" role="status" aria-live="polite"></span>
+    </div>
+  </section>
+  {% endif %}
+</div>
+<script src="{{ statique('js/accueil.js') }}" defer></script>
+{% endblock %}

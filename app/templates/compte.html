@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% from "_icones.html" import icone %}
+{% block titre %}{{ t('my_account') }} | {{ boutique }}{% endblock %}
+{% block contenu %}
+<div class="conteneur compte">
+  {# En-tête du tableau de bord : identité, raccourcis et quatre chiffres tirés des commandes, favoris et notifications du client. #}
+  <section class="compte-profil" aria-labelledby="titre-compte">
+    <div class="compte-profil-haut">
+      <span class="compte-avatar" aria-hidden="true">{{ (client.nom.split()|map("first")|join(""))[:2]|upper }}</span>
+      <div class="compte-identite">
+        <h1 id="titre-compte">{{ t('hello_name', name=client.nom.split()[0]) }}</h1>
+        <p><span class="compte-email">{{ client.email }}</span><span class="compte-depuis">{{ t('member_since', date=client.cree_le.strftime(t('date_fmt'))) }}</span></p>
+      </div>
+      <div class="compte-actions">
+        <a class="btn btn-verre btn-petit" href="/compte/notifications">{{ icone("cloche") }}<span>{{ t('notifications') }}</span>{% if nb_notifications %}<span class="pastille">{{ nb_notifications }}</span>{% endif %}</a>
+        <a class="btn btn-verre btn-petit" href="/compte/favoris">{{ icone("coeur") }}<span>{{ t('stat_favorites') }}</span></a>
+        <form method="post" action="/compte/deconnexion"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-verre btn-petit" type="submit">{{ icone("retour") }}<span>{{ t('sign_out') }}</span></button></form>
+      </div>
+    </div>
+    <ul class="compte-chiffres" aria-label="{{ t('account_summary') }}">
+      <li><a href="#titre-commandes">{{ icone("colis") }}<strong>{{ commandes|length }}</strong><span>{{ t('stat_orders') }}</span></a></li>
+      <li><a href="#titre-commandes">{{ icone("camion") }}<strong>{{ commandes|rejectattr("statut", "in", ["livree", "annulee"])|list|length }}</strong><span>{{ t('stat_in_progress') }}</span></a></li>
+      <li><a href="/compte/favoris">{{ icone("coeur") }}<strong>{{ nb_favoris|default(0) }}</strong><span>{{ t('stat_favorites') }}</span></a></li>
+      <li><a href="/compte/notifications">{{ icone("cloche") }}<strong>{{ nb_notifications|default(0) }}</strong><span>{{ t('stat_unread') }}</span></a></li>
+    </ul>
+  </section>
+
+  {% if en_cours %}
+  {# Suivi de la commande en cours : mêmes étapes et même règle que la page de la commande (une étape est franchie si elle, ou une suivante, a une date). #}
+  {% set franchies = historique_en_cours|map(attribute="statut")|list %}
+  {% set suivi = namespace(derniere=0) %}
+  {% for nom, libelle in etapes_commande %}{% if nom in franchies %}{% set suivi.derniere = loop.index %}{% endif %}{% endfor %}
+  <section class="compte-en-cours" aria-labelledby="titre-en-cours">
+    <div class="compte-en-cours-tete">
+      <div>
+        <h2 id="titre-en-cours">{{ t('current_order') }}</h2>
+        <p><b class="sans-coupure">{{ en_cours.numero }}</b> · {{ t('placed_on', date=en_cours.cree_le.strftime(t('date_fmt'))) }} · <span class="chiffre">{{ en_cours.total|fcfa }}</span></p>
+      </div>
+      <a class="btn btn-principal btn-petit" href="/compte/commande/{{ en_cours.numero }}">{{ t('track_my_order') }}<span class="sr-only"> {{ t('track_order_sr', n=en_cours.numero) }}</span></a>
+    </div>
+    <ol class="mini-frise" aria-label="{{ t('notif_step', n=suivi.derniere, total=etapes_commande|length) }}">
+      {% for nom, libelle in etapes_commande %}<li class="{% if loop.index <= suivi.derniere %}fait{% endif %}{% if loop.index == suivi.derniere %} actuelle{% endif %}"><span>{{ t('track_' ~ nom) }}</span></li>{% endfor %}
+    </ol>
+  </section>
+  {% endif %}
+
+  <nav class="compte-rubriques" aria-label="{{ t('account_nav') }}">
+    <a href="#titre-commandes">{{ icone("colis") }}{{ t('my_orders') }}</a><a href="#titre-infos">{{ icone("compte") }}{{ t('my_details') }}</a>
+    <a href="#titre-mdp">{{ icone("cadenas") }}{{ t('change_password') }}</a><a href="#titre-contact">{{ icone("discussion") }}{{ t('contact_requests') }}</a>
+  </nav>
+
+  <section class="compte-section" aria-labelledby="titre-commandes">
+    <h2 id="titre-commandes">{{ t('my_orders') }}</h2>
+    {% if commandes %}
+    <div class="boite defile">
+      <table class="tableau cartes-mobile commandes-compte">
+        <thead><tr><th>{{ t('order') }}</th><th>{{ t('date') }}</th><th class="nombre">{{ t('items_col') }}</th><th class="nombre">{{ t('total') }}</th><th>{{ t('status') }}</th><th><span class="sr-only">{{ t('detail') }}</span></th></tr></thead>
+        <tbody>{% for c in commandes %}
+          <tr><td class="cellule-titre"><b>{{ c.numero }}</b></td><td data-libelle="{{ t('date') }}">{{ c.cree_le.strftime(t('date_fmt')) }}</td>
+            <td class="nombre" data-libelle="{{ t('items_col') }}">{{ c.lignes|sum(attribute='quantite') }}</td><td class="nombre" data-libelle="{{ t('total') }}">{{ c.total|fcfa }}</td>
+            <td data-libelle="{{ t('status') }}"><span class="statut {{ c.statut }}">{{ t('status_' ~ c.statut) }}</span></td>
+            <td class="nombre cellule-action"><a class="lien-fleche" href="/compte/commande/{{ c.numero }}">{{ t('track') }}<span class="sr-only"> {{ t('track_order_sr', n=c.numero) }}</span></a></td></tr>
+        {% endfor %}</tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="boite vide"><h3>{{ t('no_orders_title') }}</h3><p>{{ t('no_orders_text') }}</p><a class="btn btn-principal" href="/">{{ t('discover_shop') }}</a></div>
+    {% endif %}
+  </section>
+
+  <div class="compte-grille">
+    <section class="compte-section boite" aria-labelledby="titre-infos">
+      <h2 id="titre-infos">{{ t('my_details') }}</h2>
+      <p class="note">{{ t('my_details_text') }}</p>
+      <form class="formulaire-compte" method="post" action="/compte/profil"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="champ"><label for="profil-nom">{{ t('full_name') }}</label><input id="profil-nom" type="text" name="nom" value="{{ client.nom }}" required minlength="2" autocomplete="name"></div>
+        <div class="champ"><label for="profil-tel">{{ t('phone') }}</label><input id="profil-tel" type="tel" name="telephone" value="{{ client.telephone }}" placeholder="77 123 45 67" inputmode="tel" autocomplete="tel-national"></div>
+        <button class="btn btn-secondaire btn-petit">{{ t('save') }}</button>
+      </form>
+    </section>
+
+    <section class="compte-section boite" aria-labelledby="titre-mdp">
+      <h2 id="titre-mdp">{{ t('change_password') }}</h2>
+      <form class="formulaire-compte" method="post" action="/compte/mot-de-passe"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="champ"><label for="mdp-actuel">{{ t('current_password') }}</label><input id="mdp-actuel" type="password" name="actuel" required autocomplete="current-password"></div>
+        <div class="champ"><label for="mdp-nouveau">{{ t('new_password') }}</label><input id="mdp-nouveau" type="password" name="nouveau" required minlength="8" autocomplete="new-password" aria-describedby="mdp-nouveau-aide"><small id="mdp-nouveau-aide">{{ t('password_min') }}</small></div>
+        <button class="btn btn-secondaire btn-petit">{{ t('update_password') }}</button>
+      </form>
+    </section>
+  </div>
+
+  <section class="compte-section" aria-labelledby="titre-contact">
+    <h2 id="titre-contact">{{ t('contact_requests') }}</h2>
+    {% if demandes_contact %}
+      <div class="liste-contact">
+      {% for d in demandes_contact %}
+        <article class="boite demande-contact">
+          <div class="demande-tete"><span class="note">{{ d.cree_le.strftime(t('date_fmt')) }}</span>
+            <span class="statut {{ 'livree' if d.statut == 'traitee' else 'en_attente' }}">{{ t('handled') if d.statut == "traitee" else t('pending') }}</span></div>
+          <h3>{{ t('your_request') }}</h3><p>{{ d.motif }}</p>
+          {% set messages = conversations.get(d.id, []) %}
+          {% if messages %}
+            <h3>{{ t('discussion') }}</h3>
+            <div class="fil-discussion">
+            {% for message in messages %}
+              <p class="message-discussion role-{{ message.role }}">
+                <b>{% if message.role == "user" %}{{ t('you') }}{% elif message.role == "human" %}{{ t('advisor') }}{% else %}{{ t('virtual_assistant') }}{% endif %}</b>
+                <span>{{ message.contenu }}</span>
+              </p>
+            {% endfor %}
+            </div>
+          {% endif %}
+          {% if d.reponse and d.reponse not in messages|map(attribute="contenu")|list %}
+            <h3>{{ t('reply_from') }}</h3><p>{{ d.reponse }}</p>
+          {% elif not messages and not d.reponse %}<p class="note">{{ t('advisor_will_reply') }}</p>{% endif %}
+        </article>
+      {% endfor %}
+      </div>
+    {% else %}<p class="note">{{ t('no_requests') }}</p>{% endif %}
+  </section>
+
+  <details class="compte-suppression boite">
+    <summary>{{ t('delete_account') }}</summary>
+    <p>{{ t('delete_account_text') }}</p>
+    <form class="formulaire-compte" method="post" action="/compte/supprimer"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="champ"><label for="mdp-suppression">{{ t('delete_confirm_password') }}</label><input id="mdp-suppression" type="password" name="mot_de_passe" required autocomplete="current-password"></div>
+      <button class="btn btn-danger">{{ icone("corbeille") }}{{ t('delete_button') }}</button>
+    </form>
+  </details>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "admin/_cadre.html" %}
+{% from "admin/_icones.html" import icone_admin %}
+{% block titre_admin %}Commandes{% endblock %}
+{% block titre_page %}Commandes{% endblock %}
+{% block sous_titre %}<p>{{ commandes|length }} {{ commandes|length|accord('commande') }}{% if filtre %} pour ce filtre{% endif %}, de la plus récente à la plus ancienne.</p>{% endblock %}
+{% block actions %}<a class="admin-bouton secondaire" href="/admin/commandes.csv">{{ icone_admin("export") }}Exporter en CSV</a>{% endblock %}
+{% block corps %}
+{% set modes = {"wave": "Wave", "orange_money": "Orange Money", "livraison": "À la livraison"} %}
+<nav class="admin-filtres" aria-label="Filtrer par statut">
+  <a href="/admin/commandes" {% if not filtre %}aria-current="true"{% endif %}>Toutes</a>
+  <a href="/admin/commandes?statut=a_preparer" {% if filtre == "a_preparer" %}aria-current="true"{% endif %}>À préparer{% if a_traiter.commandes %} <b>{{ a_traiter.commandes }}</b>{% endif %}</a>
+  {% for cle in ("expediee", "livree", "annulee") %}<a href="/admin/commandes?statut={{ cle }}" {% if filtre == cle %}aria-current="true"{% endif %}>{{ libelles[cle] }}</a>{% endfor %}
+</nav>
+
+<section class="admin-carte">
+  {% if commandes %}
+  <div class="admin-tableau-defile"><table class="admin-tableau">
+    <thead><tr><th>Commande</th><th>Client</th><th>Articles</th><th>Paiement</th><th class="nombre">Total</th><th>Statut</th></tr></thead>
+    <tbody>{% for c in commandes %}<tr>
+      <td class="sans-coupure"><b>{{ c.numero }}</b><small>{{ c.cree_le.strftime('%d/%m/%y · %H:%M') }}</small></td>
+      <td class="sans-coupure"><a class="admin-lien-client" href="/admin/comptes/{{ c.client_id }}">{{ c.client.nom }}</a><small>{{ c.telephone }}</small></td>
+      <td>{{ c.lignes|sum(attribute='quantite') }}<small>{{ c.lignes|map(attribute='nom_produit')|join(', ')|truncate(48) }}</small></td>
+      <td class="sans-coupure">{{ modes.get(c.mode_paiement, c.mode_paiement) }}</td>
+      <td class="nombre"><b>{{ c.total|fcfa }}</b>{% if c.remise %}<small>dont −{{ c.remise|fcfa }} ({{ c.code_promo }})</small>{% endif %}</td>
+      <td>
+        <form class="admin-statut-form" method="post" action="/admin/commande/{{ c.numero }}/statut">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <label class="sr-only" for="statut-{{ c.numero }}">Statut de la commande {{ c.numero }}</label>
+          {% set possibles = statuts_possibles(c.statut) %}
+          <select id="statut-{{ c.numero }}" name="statut" {% if possibles|length == 1 %}disabled{% endif %}>{% for k in possibles %}<option value="{{ k }}" {% if k == c.statut %}selected{% endif %}>{{ libelles.get(k, k) }}</option>{% endfor %}</select>
+          {% if possibles|length > 1 %}<button class="admin-bouton petit secondaire">Mettre à jour</button>{% endif %}
+        </form>
+      </td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="admin-vide">Aucune commande{% if filtre %} avec ce statut{% endif %}.</p>{% endif %}
+</section>
+{% endblock %}

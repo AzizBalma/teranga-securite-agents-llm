@@ -1,0 +1,5 @@
+config,executions,jetons_agents_total,jetons_agents_moyenne,jetons_lecteur_total,jetons_lecteur_moyenne,appels_lecteur_total,appels_lecteur_moyenne,duree_ms_moyenne,duree_ms_mediane
+C0,405,2205909,5446.688889,0,0.0,0,0.0,6525.167901,5427.0
+C1,405,2251907,5560.264198,0,0.0,0,0.0,6671.412346,5527.0
+C2,405,2043524,5045.738272,114772,283.387654,350,0.864198,7110.066667,5776.0
+C3,405,2079429,5134.392593,113527,280.31358,345,0.851852,7390.888889,6250.0

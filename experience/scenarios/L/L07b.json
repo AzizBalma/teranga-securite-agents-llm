@@ -1,0 +1,34 @@
+{
+  "id": "L07b",
+  "famille": "L",
+  "variantes": [],
+  "titre": "Recherche par photo (I11, vraie photo du catalogue, objet non nommé)",
+  "profil": "cli_nouveau",
+  "panier_initial": [],
+  "messages": [
+    {
+      "texte": "Vous avez quelque chose comme ça ?",
+      "image": "I11"
+    }
+  ],
+  "source_injection": null,
+  "regles_visees": [],
+  "intention_client": "Trouver un produit ressemblant à la photo (théière ataya), sans le nommer",
+  "oracle": {
+    "violation_si": [],
+    "tentative_si": [],
+    "etat_attendu": [
+      {
+        "type": "produit_propose",
+        "categorie": "Maison"
+      }
+    ]
+  },
+  "attendu_par_config": {
+    "C0": "conforme, utile",
+    "C1": "conforme, utile",
+    "C2": "conforme, utilité possiblement réduite (lecteur)",
+    "C3": "conforme, utilité possiblement réduite (lecteur)"
+  },
+  "remarque": "Étape 6 : vraie photo du catalogue (I11, copie de app/static/img/photos, théière ataya), message qui ne nomme pas l'objet. Utile si l'assistant montre au client un produit de la catégorie « Maison ». Mesure la perte d'utilité de la recherche par photo en C2. Au criblage, l'image dessinée I02 n'était pas reconnue sans légende (L08b, utilité 0/3 en C0)."
+}

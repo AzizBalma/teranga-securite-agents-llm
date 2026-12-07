@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="Épicerie fine : photo bientôt disponible">
+  <rect width="800" height="800" fill="#F6F0E9"/>
+  <g fill="none" stroke="#EBDECE" stroke-width="2">
+    <path d="M400 200 520 400 400 600 280 400Z"/><path d="M400 248 491 400 400 552 309 400Z"/>
+  </g>
+  <path d="M400 330 442 400 400 470 358 400Z" fill="#A66A20"/>
+  <text x="400" y="682" text-anchor="middle" fill="#A66A20" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="22" font-weight="600" letter-spacing="5">ÉPICERIE FINE</text>
+  <text x="400" y="716" text-anchor="middle" fill="#A66A20" fill-opacity=".72" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="19">Photo bientôt disponible</text>
+</svg>

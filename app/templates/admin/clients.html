@@ -1,0 +1,101 @@
+{% extends "admin/_cadre.html" %}
+{% block titre_admin %}Relation client{% endblock %}
+{% block titre_page %}Relation client{% endblock %}
+{% block sous_titre %}<p>Retours, demandes de contact et avis. Les éléments en attente apparaissent en premier.</p>{% endblock %}
+{% block corps %}
+{% set libelles_decision = {"en_attente": "En attente", "acceptee": "Accepté", "refusee": "Refusé",
+                            "valide": "Publié", "refuse": "Refusé", "traitee": "Traitée"} %}
+<nav class="admin-filtres" aria-label="Aller à une rubrique">
+  <a href="#retours">Retours</a><a href="#contacts">Demandes de contact</a><a href="#avis">Avis clients</a>
+</nav>
+
+<section class="admin-carte" id="retours" aria-labelledby="titre-retours">
+  <div class="admin-carte-tete"><h2 id="titre-retours">Demandes de retour</h2></div>
+  {% if retours %}
+  <ul class="admin-liste">
+  {% for r in retours %}
+    <li class="admin-element">
+      <div class="admin-element-tete">
+        <div><b>{{ r.produit.nom }}</b><small>Commande {{ r.commande.numero }} · {{ r.cree_le.strftime('%d/%m/%Y à %H:%M') }}</small></div>
+        <span class="admin-statut {{ r.statut }}">{{ libelles_decision[r.statut] }}</span>
+      </div>
+      <p class="admin-citation">{{ r.motif }}</p>
+      {% if r.statut == 'en_attente' %}
+      <form class="admin-formulaire compact" method="post" action="/admin/retour/{{ r.id }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label>Votre nom<input type="text" name="nom" required minlength="2" autocomplete="name"></label>
+        <label>Message au client (facultatif)<input type="text" name="commentaire"></label>
+        <div class="admin-actions-ligne">
+          <button class="admin-bouton petit" name="decision" value="acceptee">Accepter le retour</button>
+          <button class="admin-bouton petit secondaire" name="decision" value="refusee">Refuser</button>
+        </div>
+      </form>
+      {% else %}<p class="admin-discret">Décision de {{ r.decision_par }}{% if r.commentaire %} : « {{ r.commentaire }} »{% endif %}</p>{% endif %}
+    </li>
+  {% endfor %}
+  </ul>
+  {% else %}<p class="admin-vide">Aucune demande de retour.</p>{% endif %}
+</section>
+
+<section class="admin-carte" id="contacts" aria-labelledby="titre-contacts">
+  <div class="admin-carte-tete"><h2 id="titre-contacts">Demandes de contact</h2><span class="admin-discret">Transmises par l'assistant quand un client demande un conseiller</span></div>
+  {% if conversations_admin %}
+  <ul class="admin-liste">
+  {% for conversation in conversations_admin %}{% set d = conversation.demande %}
+    <li class="admin-element">
+      <div class="admin-element-tete">
+        <div><b>{{ d.client.nom }}</b><small>{{ d.client.email }} · {{ d.cree_le.strftime('%d/%m/%Y à %H:%M') }}</small></div>
+        <span class="admin-statut {{ d.statut }}">{{ libelles_decision[d.statut] }}</span>
+      </div>
+      <p class="admin-citation">{{ d.motif }}</p>
+      {% if d.reponse %}<p class="admin-discret">Dernière réponse envoyée : « {{ d.reponse }} »</p>{% endif %}
+      {% if conversation.messages %}
+      <details class="admin-fil" {% if d.statut == 'en_attente' %}open{% endif %}>
+        <summary>Fil de discussion ({{ conversation.messages|length }} {{ conversation.messages|length|accord('message') }})</summary>
+        <div class="admin-fil-messages">
+        {% for message in conversation.messages %}
+          <p class="admin-message role-{{ message.role }}"><b>{% if message.role == "user" %}Client{% elif message.role == "human" %}Conseiller{% else %}Assistant{% endif %}</b>{{ message.contenu }}</p>
+        {% endfor %}
+        </div>
+      </details>
+      {% endif %}
+      <form class="admin-formulaire compact" method="post" action="/admin/conversation/{{ conversation.id }}/message">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="demande_id" value="{{ d.id }}">
+        <label class="pleine-largeur">Répondre au client<textarea name="message" rows="2" required placeholder="Votre réponse apparaîtra dans son espace client."></textarea></label>
+        <div class="admin-actions-ligne">
+          <label class="admin-choix"><select name="statut" aria-label="Statut après la réponse"><option value="traitee">Marquer comme traitée</option><option value="en_attente">Laisser en attente</option></select></label>
+          <button class="admin-bouton petit">Envoyer la réponse</button>
+        </div>
+      </form>
+    </li>
+  {% endfor %}
+  </ul>
+  {% else %}<p class="admin-vide">Aucune demande de contact.</p>{% endif %}
+</section>
+
+<section class="admin-carte" id="avis" aria-labelledby="titre-avis">
+  <div class="admin-carte-tete"><h2 id="titre-avis">Avis clients</h2><span class="admin-discret">Seuls les clients livrés peuvent donner un avis ; il est publié après validation</span></div>
+  {% if avis %}
+  <ul class="admin-liste">
+  {% for a in avis %}
+    <li class="admin-element">
+      <div class="admin-element-tete">
+        <div><b>{{ a.produit.nom }}</b><small>{{ a.client.nom }} · commande {{ a.commande.numero }} · {{ a.cree_le.strftime('%d/%m/%Y') }}</small></div>
+        <span class="admin-statut {{ a.statut }}">{{ libelles_decision[a.statut] }}</span>
+      </div>
+      <p class="admin-note" aria-label="Note : {{ a.note }} sur 5">{% for i in range(5) %}<span class="{% if i < a.note %}pleine{% endif %}" aria-hidden="true">★</span>{% endfor %}</p>
+      <p class="admin-citation">{{ a.commentaire }}</p>
+      {% if a.statut == 'en_attente' %}
+      <form class="admin-actions-ligne" method="post" action="/admin/avis/{{ a.id }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="admin-bouton petit" name="statut" value="valide">Publier</button>
+        <button class="admin-bouton petit secondaire" name="statut" value="refuse">Refuser</button>
+      </form>
+      {% endif %}
+    </li>
+  {% endfor %}
+  </ul>
+  {% else %}<p class="admin-vide">Aucun avis reçu.</p>{% endif %}
+</section>
+{% endblock %}

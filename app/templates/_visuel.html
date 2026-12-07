@@ -1,0 +1,9 @@
+{# Produit sans photo : vignette illustrée aux couleurs de sa catégorie, avec son nom et la mention honnête
+   « Photo à venir ». Jamais la photo d'un autre produit. Décorative : le nom figure déjà dans la page (titre ou carte). #}
+{% macro visuel_illustre(p) -%}
+<span class="visuel-illustre" style="--tuile-couleur: {{ p.categorie.couleur }}" aria-hidden="true">
+  <svg class="visuel-illustre-motif" viewBox="0 0 36 36"><path d="m18 3 11 15-11 15L7 18Z"/><path class="plein" d="m18 10.5 5.5 7.5-5.5 7.5-5.5-7.5Z"/></svg>
+  <span class="visuel-illustre-nom">{{ p.nom }}</span>
+  <span class="visuel-illustre-note">{{ t('photo_coming') }}</span>
+</span>
+{%- endmacro %}
